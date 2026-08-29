@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4 - Exercise 1 Circle Coloring</title>
+<style>
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Regular.ttf')}
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Bold.ttf');font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
+.app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
+.head{width:284px;height:74px;position:relative;flex:none}
+.progress{position:absolute;left:12px;top:0;width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd}
+.progress i{display:block;width:43px;height:14px;border-radius:4px;background:#e25303}
+.lesson4-stage{width:312px;height:475px;position:relative;flex:none;--canvas-base-height:475px}
+.prompt-row{position:absolute;left:50%;top:0;width:284px;height:96px;display:flex;align-items:center;justify-content:space-between;transform:translateX(-50%)}
+.fraction-card{width:72px;height:96px;border:1px solid #ddd;border-radius:12px;background:#f3f3f3;box-shadow:0 2px #00000040;position:relative;overflow:hidden;flex:none}
+.fraction-stack{position:absolute;left:27px;top:15px;width:16px;height:64px}
+.fraction-stack span{position:absolute;left:-1px;width:18px;height:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:180%;color:#000}
+.fraction-stack .num{top:0}.fraction-stack .den{top:41px}
+.fraction-stack i{position:absolute;left:0;top:30px;width:16px;height:3px;background:#2d2d2d}
+.prompt-text{width:212px;height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;line-height:180%;color:#000}
+.circle-wrap{position:absolute;left:0;top:88px;width:312px;height:387px}
+.piece{cursor:pointer;fill:#fff;stroke:transparent;outline:none}
+.piece.selected{fill:#f9c822}
+.outline{fill:none;stroke:#000;stroke-width:1.5;pointer-events:none}
+.guide{stroke:#000;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none}
+.feedback-mark{position:absolute;left:144px;top:149px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;z-index:4}
+.feedback-mark.correct{background:#2dcd5b;box-shadow:0 1px #13b542}
+.feedback-mark.wrong{background:#e54c50;box-shadow:0 1px #c01f2f}
+.feedback-mark svg{width:13px;height:13px;overflow:visible}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.message{width:225px;height:63px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:180%;color:transparent}
+.message.show{color:#111}
+.next{width:225px;height:63px;border:0;border-radius:12px;background:#f3f3f3;color:#b1b1b1;font:400 20px/30px Pyidaungsu,system-ui,sans-serif}
+.next.ready{background:#464646;box-shadow:0 4px #2d2d2d;color:#fff;font-weight:700}
+.next.good{background:#2dcd5b;box-shadow:0 4px #13b542;color:#fff;font-weight:700}
+.next.ready:active,.next.good:active{transform:translateY(2px);box-shadow:0 2px #2d2d2d}
+.complete{width:312px;height:475px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;font-size:24px;line-height:180%}
+.marks{display:flex;gap:10px}.marks i{width:18px;height:34px;border-radius:4px;background:#e25303;display:block}
+</style>
+<link rel="stylesheet" href="../../../lesson-mobile.css">
+</head>
+<body data-mobile-lesson>
+<main class="app mobile-shell">
+  <section class="head">
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+  </section>
+  <section class="lesson4-stage mobile-canvas" id="stage" aria-live="polite"></section>
+  <div class="bottom">
+    <p class="message" id="message">မှန်ကန်ပါတယ်</p>
+    <button class="next" id="action" type="button">စစ်ဆေးမယ်</button>
+  </div>
+</main>
+<script src="../../../lesson-mobile.js"></script>
+<script>
+const stage=document.querySelector('#stage');
+const message=document.querySelector('#message');
+const action=document.querySelector('#action');
+const progressFill=document.querySelector('#progressFill');
+const digits=['၀','၁','၂','၃','၄'];
+const tasks=[
+  {n:1,d:2},
+  {n:2,d:2},
+  {n:1,d:4},
+  {n:2,d:4},
+  {n:3,d:4},
+  {n:4,d:4}
+];
+let page=0;
+let selected=new Set();
+let checked=false;
+let done=false;
+
+function play(name,volume){window.MobileLesson?.play(name,volume)}
+function completeParent(){
+  if(window.parent&&window.parent!==window&&typeof window.parent.lesson4ModuleComplete==='function'){
+    window.parent.lesson4ModuleComplete();
+    return true;
+  }
+  return false;
+}
+function pieceCount(task){return task.d}
+function neededSelectablePieces(task){return task.n}
+function sectorPath(cx,cy,r,a1,a2){
+  const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];
+  const p2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
+  const largeArc=Math.abs(a2-a1)>Math.PI?1:0;
+  return `M${cx} ${cy} L${p1[0].toFixed(2)} ${p1[1].toFixed(2)} A${r} ${r} 0 ${largeArc} 1 ${p2[0].toFixed(2)} ${p2[1].toFixed(2)} Z`;
+}
+function fractionCard(task){
+  return `<div class="fraction-card">
+    <div class="fraction-stack">
+      <span class="num">${digits[task.n]}</span><i></i><span class="den">${digits[task.d]}</span>
+    </div>
+  </div>`;
+}
+function mark(type){
+  const icon=type==='correct'
+    ? '<path d="M1 7l3.2 3L12 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M2 2l9 9M11 2l-9 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<div class="feedback-mark ${type}"><svg viewBox="0 0 13 13">${icon}</svg></div>`;
+}
+function circleSvg(task){
+  const cx=156,cy=193.5,r=81.5;
+  const count=pieceCount(task);
+  const step=(Math.PI*2)/count;
+  const angles=Array.from({length:count+1},(_,i)=>-Math.PI/2+i*step);
+  const pieces=angles.slice(0,count).map((a,i)=>{
+    const id=`q${i}`;
+    return `<path class="piece${selected.has(id)?' selected':''}" data-id="${id}" d="${sectorPath(cx,cy,r,a,angles[i+1])}"/>`;
+  }).join('');
+  const guides=count===2
+    ? [[-Math.PI/2,Math.PI/2]]
+    : [[-Math.PI/2,Math.PI/2],[0,Math.PI]];
+  return `<svg viewBox="0 0 312 387" width="312" height="387" xmlns="http://www.w3.org/2000/svg" aria-label="အပိုင်း ${digits[count]} ပိုင်း ခွဲထားသော စက်ဝိုင်း">
+    ${pieces}
+    <circle class="outline" cx="${cx}" cy="${cy}" r="${r}"/>
+    ${guides.map(([a,b])=>{
+      const p1=[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+      const p2=[cx+r*Math.cos(b),cy+r*Math.sin(b)];
+      return `<line class="guide" x1="${p1[0].toFixed(2)}" y1="${p1[1].toFixed(2)}" x2="${p2[0].toFixed(2)}" y2="${p2[1].toFixed(2)}"/>`;
+    }).join('')}
+  </svg>`;
+}
+function renderComplete(){
+  done=true;
+  progressFill.style.width='260px';
+  stage.innerHTML='<div class="complete"><div class="marks"><i></i><i></i><i></i></div><div>လေ့ကျင့်ခန်း ပြီးပါပြီ</div></div>';
+  message.className='message show';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='next good';
+  action.textContent='ပြီးပြီ';
+}
+function render(){
+  if(done){renderComplete();return}
+  const task=tasks[page];
+  const correct=selected.size===neededSelectablePieces(task);
+  progressFill.style.width=`${43+Math.round(page*(217/(tasks.length-1)))}px`;
+  stage.innerHTML=`<div class="prompt-row">${fractionCard(task)}<div class="prompt-text">ဖြစ်အောင် အရောင်ခြယ်ပါ။</div></div>
+    <div class="circle-wrap">${circleSvg(task)}</div>
+    ${checked?mark(correct?'correct':'wrong'):''}`;
+  message.className='message';
+  message.textContent=correct?'မှန်ကန်ပါတယ်':'မမှန်သေးပါ';
+  action.textContent='စစ်ဆေးမယ်';
+  action.className=selected.size?'next ready':'next';
+  if(checked&&correct){
+    message.className='message show';
+    action.textContent='ဆက်သွားမယ်';
+    action.className='next good';
+  }else if(checked){
+    message.className='message show';
+    action.textContent='ထပ်ခြယ်မယ်';
+    action.className='next ready';
+  }
+  stage.querySelectorAll('.piece').forEach(piece=>{
+    piece.addEventListener('click',()=>toggle(piece.dataset.id));
+  });
+}
+function toggle(id){
+  play('tap');
+  if(selected.has(id))selected.delete(id);
+  else selected.add(id);
+  checked=false;
+  render();
+}
+action.addEventListener('click',()=>{
+  if(done){play('forward');completeParent();return}
+  if(!selected.size)return;
+  const task=tasks[page];
+  const correct=selected.size===neededSelectablePieces(task);
+  if(checked&&correct){
+    play('forward');
+    if(page===tasks.length-1){if(!completeParent())renderComplete();return}
+    page+=1;
+    selected=new Set();
+    checked=false;
+    render();
+    return;
+  }
+  if(checked&&!correct){
+    play('tap');
+    selected=new Set();
+    checked=false;
+    render();
+    return;
+  }
+  checked=true;
+  play(correct?'correct':'incorrect');
+  render();
+});
+render();
+</script>
+</body>
+</html>

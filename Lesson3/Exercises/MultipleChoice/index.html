@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3 - Exercise 1 Multiple Choice</title>
+<style>
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Regular.ttf')}
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Bold.ttf');font-weight:700}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
+.app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
+.head{width:284px;height:118px;position:relative;flex:none}
+.progress{position:absolute;left:12px;top:0;width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd}
+.progress i{display:block;width:117px;height:14px;border-radius:4px;background:#e25303}
+.prompt{position:absolute;left:0;top:62px;width:284px;height:56px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:16px;line-height:180%;color:#000}.prompt .ktc-fraction--prompt{width:60px;height:60px;padding:7px 12px;border-radius:10px;font-size:19px;gap:6px;box-shadow:none}.prompt .ktc-fraction__bar{width:28px;height:2px}
+.stage{width:312px;height:440px;position:relative;flex:none}
+.choice{position:absolute;width:284px;border:0;border-radius:16px;background:transparent;padding:0;margin:0;appearance:none;isolation:isolate;overflow:visible}
+.choice .hit{position:absolute;inset:-12px}
+.choice.selected::before,.choice.correct::before,.choice.wrong::before{content:'';position:absolute;left:50%;top:50%;width:calc(100% + 22px);height:calc(100% + 18px);border:2px solid transparent;border-radius:20px;transform:translate(-50%,-50%);z-index:-1}.choice.selected::before{background:#eefbff;border-color:#007ba3}.choice.correct::before{background:#f7fff9;border-color:#2dcd5b}.choice.wrong::before{border-color:#9b9b9b}
+.choice svg,.choice .shape{position:absolute;overflow:visible}
+.choice:focus-visible{outline:3px solid #e25303;outline-offset:5px}
+.feedback-mark{position:absolute;left:50%;top:-32px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);z-index:5}
+.feedback-mark.correct{background:#2dcd5b;box-shadow:0 1px #13b542}
+.feedback-mark.wrong{background:#e54c50;box-shadow:0 1px #c01f2f}
+.feedback-mark svg{width:13px;height:13px;overflow:visible}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.message{width:225px;height:63px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:180%;color:transparent}
+.message.good{color:#111}.message.bad{color:#111}
+.next{width:225px;height:63px;border:0;border-radius:12px;background:#464646;box-shadow:0 4px #2d2d2d;color:#fff;font:700 20px/30px Pyidaungsu,system-ui,sans-serif}
+.next:disabled{background:#f3f3f3;box-shadow:none;color:#b1b1b1;font-weight:400}
+.next.good{background:#5fc967;box-shadow:0 4px #42a94a}
+.next:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px #2d2d2d}
+.complete{width:312px;height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;font-size:24px;line-height:180%}
+.marks{display:flex;gap:10px}.marks i{width:18px;height:34px;border-radius:4px;background:#e25303;display:block}
+</style>
+<link rel="stylesheet" href="../../../lesson-mobile.css">
+</head>
+<body data-mobile-lesson>
+<main class="app mobile-shell">
+  <section class="head">
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="prompt"><span class="ktc-fraction ktc-fraction--prompt"><span>၁</span><i class="ktc-fraction__bar"></i><span>၄</span></span><span>ကို ရွေးပါ။</span></div>
+  </section>
+  <section class="stage mobile-canvas" id="stage" aria-live="polite"></section>
+  <div class="bottom">
+    <p class="message" id="message">မှန်ကန်ပါတယ်</p>
+    <button class="next" id="action" type="button" disabled>စစ်ဆေးမယ်</button>
+  </div>
+</main>
+<script src="../../../lesson-mobile.js"></script>
+<script>
+const stage=document.querySelector('#stage');
+const message=document.querySelector('#message');
+const action=document.querySelector('#action');
+const progressFill=document.querySelector('#progressFill');
+const play=(name,volume)=>MobileLesson?.play(name,volume);
+let page=0,selected=null,checked=false,done=false;
+function completeParent(){if(window.parent&&window.parent!==window&&typeof window.parent.lesson3ModuleComplete==='function'){window.parent.lesson3ModuleComplete();return true}return false}
+
+const questions=[
+  {correct:'circle-quarter',options:[
+    {id:'circle-quarter',top:45,height:182,mark:{x:147,y:39},draw:circleQuarter},
+    {id:'rect-half',top:229,height:109,mark:{x:147,y:217},draw:rectHalf}
+  ]},
+  {correct:'square-quarter',options:[
+    {id:'rect-half-tall',top:57,height:161,mark:{x:147,y:39},draw:rectHalfTall},
+    {id:'square-quarter',top:232,height:160,mark:{x:147,y:217},draw:squareQuarter}
+  ]},
+  {correct:'strip-quarter',options:[
+    {id:'square-three-quarter',top:51,height:168,mark:{x:147,y:39},draw:squareThreeQuarter},
+    {id:'strip-quarter',top:229,height:109,mark:{x:147,y:217},draw:stripQuarter}
+  ]}
+];
+
+function dashedLine(x1,y1,x2,y2,w=1.5){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="${w}" stroke-dasharray="${w*2} ${w*2}"/>`}
+function rectBox(x,y,w,h,sw=1.5){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-width="${sw}"/>`}
+function circleQuarter(){
+  return `<svg viewBox="0 0 119 118" width="119" height="118" style="left:96px;top:32px">
+    <circle cx="60" cy="59" r="57" fill="#fff" stroke="#000" stroke-width="3"/>
+    <path d="M60 59 L60 2 A57 57 0 0 1 117 59 Z" fill="#cce3c2"/>
+    ${dashedLine(60,2,60,116)}${dashedLine(3,59,117,59)}
+  </svg>`;
+}
+function rectHalf(){
+  return `<svg viewBox="0 0 221 45" width="221" height="45" style="left:46px;top:32px">
+    <rect x="2" y="2" width="108" height="41" fill="#abdcec"/>
+    ${rectBox(1,1,219,43)}
+    ${dashedLine(55,1,55,44)}${dashedLine(110,1,110,44)}${dashedLine(165,1,165,44)}
+  </svg>`;
+}
+function rectHalfTall(){
+  return `<svg viewBox="0 0 157 98" width="157" height="98" style="left:78px;top:32px">
+    <rect x="1" y="1" width="77" height="96" fill="#f3baaf"/>
+    ${rectBox(1,1,155,96,1)}
+    ${dashedLine(78.5,1,78.5,97,1)}
+    ${dashedLine(1,49,156,49,1)}
+  </svg>`;
+}
+function squareQuarter(){
+  return `<svg viewBox="0 0 104 104" width="104" height="104" style="left:104px;top:30px">
+    <rect x="1" y="1" width="51" height="51" fill="#f9c822"/>
+    ${rectBox(1,1,102,102,1.2)}
+    ${dashedLine(52,1,52,103,1.2)}${dashedLine(1,52,103,52,1.2)}
+  </svg>`;
+}
+function squareThreeQuarter(){
+  return `<svg viewBox="0 0 104 104" width="104" height="104" style="left:104px;top:31px">
+    <rect x="1" y="1" width="51" height="51" fill="#f9c822"/>
+    <rect x="52" y="1" width="51" height="51" fill="#f9c822"/>
+    <rect x="1" y="52" width="51" height="51" fill="#f9c822"/>
+    ${rectBox(1,1,102,102,1.2)}
+    ${dashedLine(52,1,52,103,1.2)}${dashedLine(1,52,103,52,1.2)}
+  </svg>`;
+}
+function stripQuarter(){
+  return `<svg viewBox="0 0 221 45" width="221" height="45" style="left:46px;top:32px">
+    <rect x="2" y="2" width="53" height="41" fill="#abdcec"/>
+    ${rectBox(1,1,219,43)}
+    ${dashedLine(55,1,55,44)}${dashedLine(110,1,110,44)}${dashedLine(165,1,165,44)}
+  </svg>`;
+}
+function mark(kind,x,y){
+  const icon=kind==='correct'
+    ? '<path d="M1 7l3.2 3L12 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M2 2l9 9M11 2l-9 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<div class="feedback-mark ${kind}"><svg viewBox="0 0 13 13">${icon}</svg></div>`;
+}
+function renderComplete(){
+  done=true;
+  stage.innerHTML='<div class="complete"><div class="marks"><i></i><i></i><i></i></div><div>လေ့ကျင့်ခန်း ပြီးပါပြီ</div></div>';
+  message.className='message good';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='next good';
+  action.textContent='ပြီးပြီ';
+  action.disabled=false;
+  progressFill.style.width='195px';
+}
+function render(){
+  if(done)return renderComplete();
+  const q=questions[page];
+  progressFill.style.width=`${117+page*26}px`;
+  message.className='message';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='next';
+  action.textContent='စစ်ဆေးမယ်';
+  action.disabled=!selected;
+  let html='';
+  q.options.forEach(option=>{
+    const isSelected=selected===option.id;
+    const outcome=checked&&isSelected?(option.id===q.correct?' correct':' wrong'):'';
+    html+=`<button class="choice${isSelected?' selected':''}${outcome}" style="left:14px;top:${option.top}px;height:${option.height}px" data-id="${option.id}" type="button" aria-label="choice">
+      <span class="hit"></span>${option.draw()}${checked&&isSelected?mark(option.id===q.correct?'correct':'wrong'):''}
+    </button>`;
+  });
+  stage.innerHTML=html;
+  stage.querySelectorAll('.choice').forEach(button=>button.addEventListener('click',()=>{
+    play('tap');
+    selected=button.dataset.id;
+    checked=false;
+    render();
+  }));
+  if(checked&&selected){
+    if(selected===q.correct){
+      message.className='message good';
+      message.textContent='မှန်ကန်ပါတယ်';
+      action.className='next good';
+      action.textContent='ဆက်သွားမယ်';
+      action.disabled=false;
+    }else{
+      message.className='message bad';
+      message.textContent='မမှန်သေးပါ';
+      action.textContent='ထပ်ရွေးမယ်';
+      action.disabled=false;
+    }
+  }
+}
+action.addEventListener('click',()=>{
+  if(done){completeParent();return}
+  if(!selected)return;
+  play('forward');
+  if(checked&&selected===questions[page].correct){
+    if(page===questions.length-1){renderComplete();return}
+    page+=1;selected=null;checked=false;render();return;
+  }
+  if(checked&&selected!==questions[page].correct){checked=false;selected=null;render();return}
+  checked=true;play(selected===questions[page].correct?'correct':'incorrect');render();
+});
+render();
+</script>
+</body>
+</html>

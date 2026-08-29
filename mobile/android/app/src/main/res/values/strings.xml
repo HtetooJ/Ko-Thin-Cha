@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ko Thin Cha</string>
+    <string name="title_activity_main">Ko Thin Cha</string>
+    <string name="package_name">com.kothincha.lesson</string>
+    <string name="custom_url_scheme">com.kothincha.lesson</string>
+</resources>

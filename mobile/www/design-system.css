@@ -1,0 +1,88 @@
+@font-face {
+  font-family: Pyidaungsu;
+  src: url("./fonts/Pyidaungsu-2.5.3_Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Pyidaungsu;
+  src: url("./fonts/Pyidaungsu-2.5.3_Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --color-yellow: #F9C822;
+  --color-orange: #E25303;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+  --color-blue-model: #ABDCEC;
+  --color-red: #E54C50;
+  --color-red-shadow: #C01F2F;
+
+  --feedback-correct-panel-bg: #D8F7E1;
+  --feedback-correct-accent: #2DCD5B;
+  --feedback-correct-icon-tile-bg: #C3DDC9;
+  --feedback-correct-shadow: #13B542;
+  --feedback-correct-icon-stroke: #222222;
+  --feedback-incorrect-panel-bg: #EEEDEF;
+  --feedback-incorrect-cta-bg: #D2CFD2;
+  --feedback-incorrect-icon-tile-bg: #464646;
+  --feedback-incorrect-icon-shadow: #2D2D2D;
+  --feedback-incorrect-cta-shadow: #9B9A9A;
+  --feedback-incorrect-icon-stroke: #F6F6F6;
+
+  --neutral-track-bg: #DDDDDD;
+  --neutral-thumb-inactive: #CBCACA;
+  --neutral-progress-track: #D9D9D9;
+  --cta-check-bg: #464646;
+  --cta-check-shadow: #2D2D2D;
+  --text-body: #000000;
+  --text-feedback-title: #030100;
+  --text-cta-label: #1A1A1A;
+
+  --line-dashed-guide: rgba(0, 0, 0, .5);
+  --line-dashed-width: 1.5px;
+  --line-dashed-pattern: 4 4;
+
+  --font-main: Pyidaungsu, "Noto Sans Myanmar", system-ui, sans-serif;
+  --type-body-size: 24px;
+  --type-body-line: 30px;
+  --type-cta-size: 24px;
+  --type-cta-line: 30px;
+
+  --space-screen-top: 24px;
+  --space-section-gap: 24px;
+  --space-group-gap: 16px;
+  --space-tight: 8px;
+  --touch-target-min: 48px;
+
+  --app-width: 419px;
+  --progress-width: 360px;
+  --progress-height: 14px;
+  --radius-progress: 4px;
+  --radius-cta: 12px;
+  --radius-panel: 16px;
+  --radius-icon-tile: 8px;
+  --shadow-deep: 0 4px 0;
+  --shadow-shallow: 0 1px 0;
+
+  --feedback-core-height: 150px;
+  --feedback-space: calc(var(--feedback-core-height) + env(safe-area-inset-bottom));
+
+  /* Backward-compatible aliases for current prototypes. */
+  --orange: var(--color-orange);
+  --yellow: var(--color-yellow);
+  --blue: var(--color-blue-model);
+  --green: var(--feedback-correct-accent);
+  --ink: #161616;
+  --dark: var(--cta-check-bg);
+  --gray: var(--feedback-incorrect-panel-bg);
+  --muted: var(--neutral-progress-track);
+  --paper: var(--color-white);
+  --track: var(--neutral-track-bg);
+  --disabled: var(--neutral-thumb-inactive);
+  --shadow: var(--cta-check-shadow);
+}
+

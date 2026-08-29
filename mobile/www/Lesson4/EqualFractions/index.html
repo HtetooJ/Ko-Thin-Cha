@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4 - Equal Fractions Coloring</title>
+<style>
+@font-face{font-family:Pyidaungsu;src:url('../../fonts/Pyidaungsu-2.5.3_Regular.ttf')}
+@font-face{font-family:Pyidaungsu;src:url('../../fonts/Pyidaungsu-2.5.3_Bold.ttf');font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
+.app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
+.top{height:586px;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:61px;flex:none}
+.progress-wrap{align-self:stretch;padding:0 12px;display:flex;justify-content:center}
+.progress{width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd;display:flex;align-items:center}
+.progress i{display:block;width:117px;height:14px;border-radius:4px;background:#e25303}
+.stage{height:511px;align-self:stretch;display:flex;flex-direction:column;align-items:center;padding:92px 0 0;gap:74px;position:relative;flex:none}
+.title{width:312px;height:58px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:180%;color:#000;flex:none}
+.objects{width:312px;display:flex;align-items:center;justify-content:center;gap:40px;flex:none}
+.objects.three{gap:26px}
+.circle-button{width:102px;height:102px;border:0;background:transparent;padding:0;margin:0;display:block;flex:none;touch-action:manipulation}
+.objects.three .circle-button,.objects.three .given{width:82px;height:82px}
+.given{width:102px;height:102px;flex:none}
+.circle-button svg,.given svg{display:block;width:100%;height:100%;overflow:visible}
+.piece{cursor:pointer}
+.equation{width:312px;height:126px;flex:none;position:relative}
+.eq-item{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.eq-half-left{left:85px}.eq-half-equals{left:156px}.eq-half-answer{left:227px}
+.eq-whole{left:43px}.eq-two-equals{left:99.5px}.eq-two-answer{left:156px}.eq-four-equals{left:212.5px}.eq-four-answer{left:269px}
+.equals{font-size:28px;line-height:1;color:#000}
+.static-fraction{width:42px;height:82px;position:relative;flex:none}
+.static-fraction span{position:absolute;left:0;width:42px;height:30px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;line-height:1;color:#000}
+.static-fraction .num{top:0}.static-fraction .den{bottom:0}
+.static-fraction i{position:absolute;left:8px;top:38px;width:26px;height:4px;background:#2d2d2d}
+.whole{font-size:28px;line-height:1;color:#000;width:34px;text-align:center;flex:none}
+.answer-shell{position:relative;width:78px;height:126px;display:flex;align-items:center;justify-content:center;flex:none}
+.answer-card{width:76px;min-height:110px;border:.85px solid #ddd;border-radius:20px;background:#f3f3f3;display:flex;align-items:center;justify-content:center;padding:12px 15px}
+.answer-card{flex-direction:column;gap:8px}
+.num-box{width:45px;height:43px;border:.5px solid #a7a7a7;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:1;color:#000}
+.answer-card i{width:29px;height:3px;background:#2d2d2d;display:block}
+.den{width:36px;height:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;line-height:180%;color:#000}
+.answer-mark{position:absolute;left:50%;top:-24px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);z-index:5}
+.answer-mark.correct{background:#2dcd5b;box-shadow:0 1px #13b542}
+.answer-mark.wrong{background:#e54c50;box-shadow:0 1px #c01f2f}
+.answer-mark svg{width:13px;height:13px;overflow:visible}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.message{width:225px;height:63px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:180%;color:transparent}
+.message.show{color:#111}
+.next{width:225px;height:63px;border:0;border-radius:12px;background:#f3f3f3;color:#b1b1b1;font:400 20px/30px Pyidaungsu,system-ui,sans-serif}
+.next.ready{background:#464646;box-shadow:0 4px #2d2d2d;color:#fff;font-weight:700}
+.next.good{background:#2dcd5b;box-shadow:0 4px #13b542;color:#fff;font-weight:700}
+.next.ready:active,.next.good:active{transform:translateY(2px);box-shadow:0 2px #2d2d2d}
+.complete{height:511px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;font-size:24px;line-height:180%}
+.marks{display:flex;gap:10px}.marks i{width:18px;height:34px;border-radius:4px;background:#e25303;display:block}
+</style>
+<link rel="stylesheet" href="../../lesson-mobile.css">
+</head>
+<body data-mobile-lesson>
+<main class="app mobile-shell">
+  <section class="top" id="top">
+    <div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
+    <div id="content"></div>
+  </section>
+  <div class="bottom">
+    <p class="message" id="message">မှန်ကန်ပါတယ်</p>
+    <button class="next" id="action" type="button">စစ်ဆေးမယ်</button>
+  </div>
+</main>
+<script src="../../lesson-mobile.js"></script>
+<script>
+const content=document.querySelector('#content');
+const progressFill=document.querySelector('#progressFill');
+const message=document.querySelector('#message');
+const action=document.querySelector('#action');
+const digits=['၀','၁','၂','၃','၄'];
+const tasks=[
+  {
+    kind:'half-fourth',
+    progress:117,
+    objects:[
+      {id:'givenHalf',denom:2,size:102,filled:1,interactive:false},
+      {id:'fourths',denom:4,size:102,interactive:true}
+    ],
+    equation:{type:'half-fourth'},
+    answers:[{id:'fourths',denom:4,target:2}]
+  },
+  {
+    kind:'whole-half-fourth',
+    progress:132,
+    objects:[
+      {id:'whole',denom:1,size:82,filled:1,interactive:false},
+      {id:'halves',denom:2,size:82,interactive:true},
+      {id:'fourths',denom:4,size:82,interactive:true}
+    ],
+    equation:{type:'whole-half-fourth'},
+    answers:[{id:'halves',denom:2,target:2},{id:'fourths',denom:4,target:4}]
+  }
+];
+let taskIndex=0;
+let selected={};
+let checked=false;
+let done=false;
+
+function play(name,volume){window.MobileLesson?.play(name,volume)}
+function completeParent(){
+  if(window.parent&&window.parent!==window&&typeof window.parent.lesson4ModuleComplete==='function'){
+    window.parent.lesson4ModuleComplete();
+    return true;
+  }
+  return false;
+}
+function resetSelections(task){
+  selected={};
+  task.answers.forEach(answer=>selected[answer.id]=new Set());
+}
+function isInteractive(id){return Boolean(selected[id])}
+function selectedCount(id){return selected[id]?selected[id].size:0}
+function canCheck(task){return task.answers.every(answer=>selectedCount(answer.id)>0)}
+function answerCorrect(answer){return selectedCount(answer.id)===answer.target}
+function allCorrect(task){return task.answers.every(answerCorrect)}
+function sectorPath(cx,cy,r,a1,a2){
+  const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];
+  const p2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
+  const large=(a2-a1)>Math.PI?1:0;
+  return `M${cx} ${cy} L${p1[0].toFixed(2)} ${p1[1].toFixed(2)} A${r} ${r} 0 ${large} 1 ${p2[0].toFixed(2)} ${p2[1].toFixed(2)} Z`;
+}
+function circleSvg(object){
+  const size=object.size;
+  const cx=size/2,cy=size/2,r=size/2-.75;
+  const denom=object.denom;
+  const pieceCount=denom===1?1:denom;
+  const filledCount=object.interactive?selectedCount(object.id):(object.filled||0);
+  const step=Math.PI*2/pieceCount;
+  const start=denom===2?-Math.PI/2:-Math.PI/2;
+  const pieces=[];
+  for(let i=0;i<pieceCount;i++){
+    const isFilled=object.interactive?selected[object.id].has(i):i<filledCount;
+    const attrs=object.interactive?` class="piece" data-object="${object.id}" data-piece="${i}"`:'';
+    if(pieceCount===1){
+      pieces.push(`<circle${attrs} cx="${cx}" cy="${cy}" r="${r}" fill="${isFilled?'#F9C822':'#fff'}"/>`);
+    }else{
+      pieces.push(`<path${attrs} d="${sectorPath(cx,cy,r,start+i*step,start+(i+1)*step)}" fill="${isFilled?'#F9C822':'#fff'}"/>`);
+    }
+  }
+  const guides=[];
+  if(denom===2){
+    guides.push(`<line x1="${cx}" y1=".75" x2="${cx}" y2="${size-.75}" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>`);
+  }else if(denom===4){
+    guides.push(`<line x1="${cx}" y1=".75" x2="${cx}" y2="${size-.75}" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>`);
+    guides.push(`<line x1=".75" y1="${cy}" x2="${size-.75}" y2="${cy}" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/>`);
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${pieces.join('')}
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="1.5"/>
+    ${guides.join('')}
+  </svg>`;
+}
+function objectHtml(object){
+  if(object.interactive){
+    return `<button class="circle-button" type="button" aria-label="color fraction circle">${circleSvg(object)}</button>`;
+  }
+  return `<div class="given">${circleSvg(object)}</div>`;
+}
+function staticFraction(n,d){
+  return `<div class="static-fraction"><span class="num">${digits[n]}</span><i></i><span class="den">${digits[d]}</span></div>`;
+}
+function mark(type){
+  const icon=type==='correct'
+    ? '<path d="M1 7l3.2 3L12 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M2 2l9 9M11 2l-9 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<div class="answer-mark ${type}"><svg viewBox="0 0 13 13">${icon}</svg></div>`;
+}
+function answerCard(answer){
+  const count=selectedCount(answer.id);
+  const state=checked?(answerCorrect(answer)?'correct':'wrong'):null;
+  return `<div class="answer-shell">
+    ${state?mark(state):''}
+    <div class="answer-card">
+      <div class="num-box">${count?digits[count]:''}</div>
+      <i></i>
+      <div class="den">${digits[answer.denom]}</div>
+    </div>
+  </div>`;
+}
+function equationHtml(task){
+  if(task.equation.type==='half-fourth'){
+    return `<div class="equation">
+      <div class="eq-item eq-half-left">${staticFraction(1,2)}</div>
+      <div class="eq-item eq-half-equals equals">=</div>
+      <div class="eq-item eq-half-answer">${answerCard(task.answers[0])}</div>
+    </div>`;
+  }
+  return `<div class="equation three">
+    <div class="eq-item eq-whole whole">၁</div>
+    <div class="eq-item eq-two-equals equals">=</div>
+    <div class="eq-item eq-two-answer">${answerCard(task.answers[0])}</div>
+    <div class="eq-item eq-four-equals equals">=</div>
+    <div class="eq-item eq-four-answer">${answerCard(task.answers[1])}</div>
+  </div>`;
+}
+function renderComplete(){
+  done=true;
+  progressFill.style.width='260px';
+  content.className='complete';
+  content.innerHTML='<div class="marks"><i></i><i></i><i></i></div><div>လေ့ကျင့်ခန်း ပြီးပါပြီ</div>';
+  message.className='message show';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='next good';
+  action.textContent='ပြီးပြီ';
+}
+function render(){
+  if(done){renderComplete();return}
+  const task=tasks[taskIndex];
+  const correct=allCorrect(task);
+  progressFill.style.width=`${task.progress}px`;
+  content.className='stage mobile-canvas';
+  content.innerHTML=`
+    <div class="title">အရောင်ခြယ်ပြီး ကွက်လပ်ဖြည့်ပါ။</div>
+    <div class="objects ${task.objects.length===3?'three':''}">${task.objects.map(objectHtml).join('')}</div>
+    ${equationHtml(task)}`;
+  content.querySelectorAll('.piece').forEach(piece=>{
+    piece.addEventListener('click',()=>{
+      if(checked)return;
+      const id=piece.dataset.object;
+      const index=Number(piece.dataset.piece);
+      if(selected[id].has(index))selected[id].delete(index);
+      else selected[id].add(index);
+      play('tap');
+      render();
+    });
+  });
+  message.textContent=correct?'မှန်ကန်ပါတယ်':'မမှန်သေးပါ';
+  message.className=checked?'message show':'message';
+  if(checked&&correct){
+    action.className='next good';
+    action.textContent='ဆက်သွားမယ်';
+  }else if(checked){
+    action.className='next ready';
+    action.textContent='ထပ်ခြယ်မယ်';
+  }else{
+    action.className=canCheck(task)?'next ready':'next';
+    action.textContent='စစ်ဆေးမယ်';
+  }
+}
+action.addEventListener('click',()=>{
+  if(done){play('forward');completeParent();return}
+  const task=tasks[taskIndex];
+  if(checked&&allCorrect(task)){
+    play('forward');
+    if(taskIndex===tasks.length-1){if(!completeParent())renderComplete();return}
+    taskIndex+=1;
+    resetSelections(tasks[taskIndex]);
+    checked=false;
+    render();
+    return;
+  }
+  if(checked&&!allCorrect(task)){
+    play('tap');
+    resetSelections(task);
+    checked=false;
+    render();
+    return;
+  }
+  if(!canCheck(task))return;
+  checked=true;
+  play(allCorrect(task)?'correct':'incorrect');
+  render();
+});
+resetSelections(tasks[taskIndex]);
+render();
+</script>
+</body>
+</html>

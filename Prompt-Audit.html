@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ko Thin Cha Prompt Audit</title>
+  <style>
+    :root { color-scheme: light; --ink:#202020; --muted:#6b6b6b; --line:#d9d9d9; --paper:#fff; --wash:#f6f6f6; --orange:#e25303; --blue:#007ba3; --red:#e54c50; --green:#2dcd5b; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f1f1f1; color:var(--ink); font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(1440px,calc(100% - 32px)); margin:32px auto 56px; }
+    h1,h2,p { margin:0; }
+    .intro { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:end; margin-bottom:20px; }
+    h1 { font-size:28px; font-weight:700; }
+    .intro p { max-width:780px; color:var(--muted); margin-top:8px; }
+    .summary { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+    .chip { border:1px solid var(--line); border-radius:999px; padding:6px 10px; background:var(--paper); white-space:nowrap; }
+    .chip.warn { border-color:#e6b4b4; background:#fff7f7; color:#a12626; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--paper); border:1px solid var(--line); border-bottom:0; }
+    .toolbar label { color:var(--muted); }
+    .toolbar input { width:min(320px,100%); margin-left:8px; border:1px solid #bdbdbd; border-radius:6px; padding:7px 9px; font:inherit; }
+    .toolbar button { border:1px solid #a9a9a9; border-radius:6px; padding:7px 10px; background:#fff; color:var(--ink); font:inherit; cursor:pointer; }
+    .table-wrap { overflow:auto; background:var(--paper); border:1px solid var(--line); }
+    table { width:100%; min-width:1240px; border-collapse:collapse; }
+    th,td { padding:12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+    th { position:sticky; top:0; z-index:2; background:#f3f3f3; font-size:12px; letter-spacing:.02em; text-transform:uppercase; }
+    th:last-child,td:last-child { border-right:0; }
+    tr:last-child td { border-bottom:0; }
+    .lesson { font-weight:700; white-space:nowrap; }
+    .flow { min-width:160px; }
+    .prompt { min-width:260px; }
+    .prompt b { display:block; margin-bottom:3px; }
+    .sub { color:var(--muted); font-size:12px; }
+    .card { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; min-width:36px; min-height:42px; margin-right:6px; padding:4px 8px; border:1px solid #b1b1b1; border-radius:8px; background:#fff; font-weight:700; line-height:1.1; vertical-align:middle; }
+    .card i { display:block; width:22px; border-top:2px solid #2d2d2d; margin:3px 0; }
+    .size { width:170px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+    .flag { display:inline-block; padding:3px 7px; border-radius:999px; font-size:12px; font-weight:650; white-space:nowrap; }
+    .flag.one { color:#206039; background:#effaf2; }
+    .flag.two { color:#9b2f2f; background:#fff0f0; }
+    textarea { display:block; width:260px; min-height:72px; resize:vertical; border:1px solid #ababab; border-radius:6px; padding:8px; background:#fff; color:var(--ink); font:inherit; }
+    .saved { color:var(--green); font-size:12px; opacity:0; transition:opacity .18s ease; }
+    .saved.show { opacity:1; }
+    .notes { margin-top:20px; padding:16px; border-left:4px solid var(--orange); background:#fff; }
+    .notes h2 { font-size:16px; margin-bottom:6px; }
+    .notes ul { margin:8px 0 0 20px; padding:0; color:var(--muted); }
+    .hidden-row { display:none; }
+    @media (max-width:700px) { main { width:min(100% - 20px,1440px); margin-top:18px; } .intro { grid-template-columns:1fr; } .summary { justify-content:flex-start; } .toolbar { align-items:stretch; } .toolbar input { margin:6px 0 0; width:100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Ko Thin Cha Prompt Audit</h1>
+        <p>Review every learner-facing block between the progress bar and the lesson activity. Sizes are the current HTML/CSS flow bounds, not a proposed redesign. Write decisions in the final column; they are saved in this browser.</p>
+      </div>
+      <div class="summary">
+        <span class="chip">Lessons 1-4</span>
+        <span class="chip">25 flow rows</span>
+        <span class="chip warn">Rows marked Two blocks deserve a decision</span>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Audit controls">
+      <label>Filter rows <input id="filter" type="search" placeholder="Lesson, flow, prompt, or issue"></label>
+      <button id="clearNotes" type="button">Clear saved comments</button>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lesson</th>
+            <th>Flow / screen</th>
+            <th>Current prompt block(s)</th>
+            <th>Card / visual treatment</th>
+            <th>Current HTML flow size / placement</th>
+            <th>Prompt count</th>
+            <th>Your change comment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-search="lesson 1 circle cutting">
+            <td class="lesson">Lesson 1</td><td class="flow">Circle cutting</td>
+            <td class="prompt"><b>စက်ဝိုင်း — စက်ဝိုင်းကို ညီညာသော နှစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။</b><span class="sub">Dynamic task note above the canvas.</span></td>
+            <td>Inline bold shape label + em dash + command text.</td><td class="size">#taskNote; natural text height<br>above cutting canvas</td><td><span class="flag one">One block</span></td><td><textarea data-note="l1-circle" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 1 rectangle cutting">
+            <td class="lesson">Lesson 1</td><td class="flow">Rectangle cutting</td>
+            <td class="prompt"><b>စတုဂံ — စတုဂံကို ညီညာသော နှစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။</b></td>
+            <td>Inline bold shape label + em dash + command text.</td><td class="size">#taskNote; natural text height<br>above cutting canvas</td><td><span class="flag one">One block</span></td><td><textarea data-note="l1-rectangle" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 1 square orientation cutting">
+            <td class="lesson">Lesson 1</td><td class="flow">Square orientations</td>
+            <td class="prompt"><b>စတုရန်း — [ဒေါင်လိုက် / ထောင့်ဖြတ် / အလျားလိုက်] အနေအထားဖြင့် ညီညာအောင် ပိုင်းပါ။</b><span class="sub">The orientation sentence replaces the longer task command on each step.</span></td>
+            <td>Inline bold shape label + em dash + dynamic orientation.</td><td class="size">#taskNote; natural text height<br>above cutting canvas</td><td><span class="flag one">One block</span></td><td><textarea data-note="l1-square-orientations" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 1 rectangle orientation cutting">
+            <td class="lesson">Lesson 1</td><td class="flow">Rectangle orientations</td>
+            <td class="prompt"><b>စတုဂံ — [ဒေါင်လိုက် / ထောင့်ဖြတ် / အလျားလိုက်] အနေအထားဖြင့် ညီညာအောင် ပိုင်းပါ။</b></td>
+            <td>Inline bold shape label + em dash + dynamic orientation.</td><td class="size">#taskNote; natural text height<br>above cutting canvas</td><td><span class="flag one">One block</span></td><td><textarea data-note="l1-rectangle-orientations" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+
+          <tr data-search="lesson 2 explanation half">
+            <td class="lesson">Lesson 2</td><td class="flow">Explanation sequence</td>
+            <td class="prompt"><b>တစ်ဝက်ကို လေ့လာမယ်</b><span class="sub">Shown as the top title for the explanation states; no secondary instruction.</span></td>
+            <td>Text-only title. Later states introduce an inline stacked fraction in the learning content.</td><td class="size">#title; natural line height<br>above stage</td><td><span class="flag one">One block</span></td><td><textarea data-note="l2-explain" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 2 exercise intro half fraction">
+            <td class="lesson">Lesson 2</td><td class="flow">Exercise introduction</td>
+            <td class="prompt"><b>လေ့ကျင့်ခန်း</b><span class="sub">Then: “အခု ၁/၂ ကို ကိုယ်တိုင် ရွေးကြည့်မယ်။”</span></td>
+            <td>Text title + inline stacked fraction inside supporting sentence.</td><td class="size">#title + #instruction<br>two stacked text regions</td><td><span class="flag two">Two blocks</span></td><td><textarea data-note="l2-intro" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 2 multiple choice half">
+            <td class="lesson">Lesson 2</td><td class="flow">Choose ၁/၂</td>
+            <td class="prompt"><b><span class="card">၁<i></i>၂</span> မှန်ကန်တဲ့ပုံကို ရွေးပါ။</b><span class="sub">Then: “အရောင်ခြယ်ထားသောအပိုင်းက တစ်ဝက်ဖြစ်တဲ့ပုံကို ရွေးပါ။”</span></td>
+            <td>Lesson 3-4 style fraction card + command, followed by a second instruction line.</td><td class="size">#title.exercise-command<br>+ #instruction</td><td><span class="flag two">Two blocks</span></td><td><textarea data-note="l2-choice" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 2 coloring half">
+            <td class="lesson">Lesson 2</td><td class="flow">Color ၁/၂</td>
+            <td class="prompt"><b><span class="card">၁<i></i>၂</span> ဖြစ်အောင် အရောင်ခြယ်ပါ။</b><span class="sub">Then: “အပိုင်းတစ်ပိုင်းကို နှိပ်ပြီး အရောင်ခြယ်ပါ။”</span></td>
+            <td>Lesson 3-4 style fraction card + command, followed by a second instruction line.</td><td class="size">#title.exercise-command<br>+ #instruction</td><td><span class="flag two">Two blocks</span></td><td><textarea data-note="l2-color" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+
+          <tr data-search="lesson 3 cutting square diamond strips sample prompt">
+            <td class="lesson">Lesson 3</td><td class="flow">First cutting: square, diamond, strips</td>
+            <td class="prompt"><b>ပုံအတိုင်း လေးပိုင်း ညီအောင် ပိုင်းပါ။</b><span class="sub">Shared across the three orientations/tasks.</span></td>
+            <td>54 x 54 sample shape at left + text at right.</td><td class="size">.prompt: 284 x 56<br>margin-top: 48px</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-first-cut" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 3 explanation one four fractions">
+            <td class="lesson">Lesson 3</td><td class="flow">Explanation: one whole</td>
+            <td class="prompt"><b>No separate header prompt</b><span class="sub">Learning canvas text: “တစ်ခုကို ညီမျှအောင် လေးပိုင်း ပိုင်းလိုက်ပါတယ်။”</span></td>
+            <td>Object + explanatory text inside the lesson canvas.</td><td class="size">.work: 359 x 395<br>.lesson canvas content</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-explain-one" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 3 explanation four parts">
+            <td class="lesson">Lesson 3</td><td class="flow">Explanation: four equal parts</td>
+            <td class="prompt"><b>No separate header prompt</b><span class="sub">Learning canvas text: “လေးပိုင်းထဲက အပိုင်းတစ်ပိုင်းကို ရွေးလိုက်ပါတယ်။”</span></td>
+            <td>Object + explanatory text inside the lesson canvas.</td><td class="size">.work: 359 x 395<br>.lesson canvas content</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-explain-parts" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 3 explanation fraction terms">
+            <td class="lesson">Lesson 3</td><td class="flow">Explanation: fraction terms</td>
+            <td class="prompt"><b>No separate header prompt</b><span class="sub">Canvas introduces stacked ၁ over ၄ and “ပိုင်းဝေ / ပိုင်ခြေ”.</span></td>
+            <td>In-canvas stacked fraction + explanatory terms.</td><td class="size">.work: 359 x 395<br>.lesson canvas content</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-explain-terms" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 3 multiple choice one four">
+            <td class="lesson">Lesson 3</td><td class="flow">Choose ၁/၄</td>
+            <td class="prompt"><b><span class="card">၁<i></i>၄</span> ကို ရွေးပါ။</b></td>
+            <td>Prompt fraction card before short command.</td><td class="size">.head: 284 x 118<br>.prompt: 284 x 56 at y=62</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-mc" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 3 coloring one four">
+            <td class="lesson">Lesson 3</td><td class="flow">Color ၁/၄</td>
+            <td class="prompt"><b><span class="card">၁<i></i>၄</span> ဖြစ်အောင် အရောင်ခြယ်ပါ။</b></td>
+            <td>Prompt fraction card before short command.</td><td class="size">.head: 284 x 118<br>.prompt: 284 x 56 at y=62</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-color" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 3 final cutting circle rectangle">
+            <td class="lesson">Lesson 3</td><td class="flow">Final cutting: circle + rectangle</td>
+            <td class="prompt"><b>လေးပိုင်း တစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။</b></td>
+            <td>Text-only command, no sample shape card.</td><td class="size">.prompt: 284 x 56 at y=62</td><td><span class="flag one">One block</span></td><td><textarea data-note="l3-final-cut" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+
+          <tr data-search="lesson 4 exercise coloring half whole quarters">
+            <td class="lesson">Lesson 4</td><td class="flow">Circle coloring: ၁/၂, ၂/၂, ၁/၄, ၂/၄, ၃/၄, ၄/၄</td>
+            <td class="prompt"><b><span class="card">n<i></i>d</span> ဖြစ်အောင် အရောင်ခြယ်ပါ။</b><span class="sub">One reusable prompt for all six tasks; n/d changes.</span></td>
+            <td>Large fraction card at left + text column at right.</td><td class="size">.head: 284 x 74<br>.prompt-row: 284 x 96 at y=0</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-coloring" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 two four explanation">
+            <td class="lesson">Lesson 4</td><td class="flow">2/4 explanation</td>
+            <td class="prompt"><b>No separate top prompt</b><span class="sub">Rows introduce လေးပိုင်း, လေးပိုင်းနှစ်ပိုင်း, then the ၂/၄ card.</span></td>
+            <td>Fixed explanation slots with drop-in rows and dividers.</td><td class="size">.top progress + .explain<br>rows inside learning canvas</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-twofour-explain" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 two four circle quiz">
+            <td class="lesson">Lesson 4</td><td class="flow">2/4 circle quiz</td>
+            <td class="prompt"><b>မှန်ကန်တဲ့ အပိုင်းကိန်းကို ရွေးပါ</b></td>
+            <td>Text-only quiz title above visual and answer cards.</td><td class="size">.quiz-title: 254 x 28</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-twofour-circle" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 three four square quiz">
+            <td class="lesson">Lesson 4</td><td class="flow">3/4 square quiz</td>
+            <td class="prompt"><b>မှန်ကန်တဲ့ အပိုင်းကိန်းကို ရွေးပါ</b></td>
+            <td>Text-only quiz title above visual and answer cards.</td><td class="size">.quiz-title: 254 x 28</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-threefour-square" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 four four circle quiz">
+            <td class="lesson">Lesson 4</td><td class="flow">4/4 circle quiz</td>
+            <td class="prompt"><b>မှန်ကန်တဲ့ အပိုင်းကိန်းကို ရွေးပါ</b></td>
+            <td>Text-only quiz title above visual and answer cards.</td><td class="size">.quiz-title: 254 x 28</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-fourfour-circle" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 equal fractions one half quarter">
+            <td class="lesson">Lesson 4</td><td class="flow">Equal fractions: ၁/၂ = ?/၄</td>
+            <td class="prompt"><b>အရောင်ခြယ်ပြီး ကွက်လပ်ဖြည့်ပါ။</b></td>
+            <td>Text-only title above two centered circle objects and answer card.</td><td class="size">.title: 312 x 58</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-equal-1" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 equal fractions whole half quarter">
+            <td class="lesson">Lesson 4</td><td class="flow">Equal fractions: ၁ = ?/၂ = ?/၄</td>
+            <td class="prompt"><b>အရောင်ခြယ်ပြီး ကွက်လပ်ဖြည့်ပါ။</b></td>
+            <td>Text-only title above three centered circle objects and answer cards.</td><td class="size">.title: 312 x 58</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-equal-2" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 writing fractions half">
+            <td class="lesson">Lesson 4</td><td class="flow">Write fraction: ၁/၂ strip</td>
+            <td class="prompt"><b>အရောင်ခြယ်ထားတဲ့ အပိုင်းကို အပိုင်းကိန်းနဲ့ ပြပါ။</b></td>
+            <td>Text-only title above strip visual and two numeric input fields.</td><td class="size">.title: 254 x 67</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-write-half" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 writing fractions three quarters">
+            <td class="lesson">Lesson 4</td><td class="flow">Write fraction: ၃/၄ strip</td>
+            <td class="prompt"><b>အရောင်ခြယ်ထားတဲ့ အပိုင်းကို အပိုင်းကိန်းနဲ့ ပြပါ။</b></td>
+            <td>Text-only title above strip visual and two numeric input fields.</td><td class="size">.title: 254 x 67</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-write-threequarters" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+          <tr data-search="lesson 4 writing fractions one quarter">
+            <td class="lesson">Lesson 4</td><td class="flow">Write fraction: ၁/၄ strip</td>
+            <td class="prompt"><b>အရောင်ခြယ်ထားတဲ့ အပိုင်းကို အပိုင်းကိန်းနဲ့ ပြပါ။</b></td>
+            <td>Text-only title above strip visual and two numeric input fields.</td><td class="size">.title: 254 x 67</td><td><span class="flag one">One block</span></td><td><textarea data-note="l4-write-quarter" placeholder="Type your change here"></textarea><span class="saved">Saved</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="notes">
+      <h2>How to use this audit</h2>
+      <ul>
+        <li>Use the comment column to say keep, remove, merge, replace, change copy, or change size.</li>
+        <li>“Two blocks” means the screen currently has a title/command plus a second instruction between progress and the activity. Those are the best rows to decide first.</li>
+        <li>Completion, certificate, and feedback text are intentionally excluded unless they appear in the prompt region.</li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    const storageKey = 'ko-thin-cha-prompt-audit-v1';
+    const notes = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    document.querySelectorAll('textarea[data-note]').forEach((field) => {
+      const key = field.dataset.note;
+      field.value = notes[key] || '';
+      field.addEventListener('input', () => {
+        notes[key] = field.value;
+        localStorage.setItem(storageKey, JSON.stringify(notes));
+        const saved = field.nextElementSibling;
+        saved.classList.add('show');
+        window.clearTimeout(field._saveTimer);
+        field._saveTimer = window.setTimeout(() => saved.classList.remove('show'), 900);
+      });
+    });
+    document.querySelector('#filter').addEventListener('input', (event) => {
+      const term = event.target.value.trim().toLowerCase();
+      document.querySelectorAll('tbody tr').forEach((row) => {
+        row.classList.toggle('hidden-row', term && !row.textContent.toLowerCase().includes(term));
+      });
+    });
+    document.querySelector('#clearNotes').addEventListener('click', () => {
+      if (!window.confirm('Clear all saved prompt comments from this browser?')) return;
+      localStorage.removeItem(storageKey);
+      document.querySelectorAll('textarea[data-note]').forEach((field) => { field.value = ''; });
+    });
+  </script>
+</body>
+</html>

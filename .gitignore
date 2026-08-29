@@ -1,0 +1,39 @@
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+mobile/node_modules/
+
+# Build outputs and caches
+dist/
+.vite/
+.gradle/
+mobile/.gradle/
+mobile/.gradle-home/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+
+# Local machine configuration
+mobile/android/local.properties
+*.local
+.env
+.env.*
+
+# Android signing and packaged outputs
+*.apk
+*.aab
+*.ap_
+*.aar
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+

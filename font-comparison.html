@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ko Thin Cha — Burmese Font Comparison</title>
+  <style>
+    @font-face{font-family:Pyidaungsu;src:url('./fonts/Pyidaungsu-2.5.3_Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+    @font-face{font-family:Pyidaungsu;src:url('./fonts/Pyidaungsu-2.5.3_Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+    :root{font-family:system-ui,sans-serif;color:#111;background:#f7f7f7;line-height:1.45}
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px}
+    main{max-width:980px;margin:auto}
+    h1{margin:0;color:#E25303;font-size:28px}
+    .intro{margin:8px 0 24px;color:#555}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .font-card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:20px;box-shadow:0 2px 8px #0000000d}
+    .font-card h2{margin:0 0 16px;font-size:20px}
+    .current{font-family:"Noto Sans Myanmar",system-ui,sans-serif}
+    .pyidaungsu{font-family:Pyidaungsu,"Noto Sans Myanmar",sans-serif}
+    .sample{border-top:1px solid #eee;padding:16px 0 0;margin-top:16px}
+    .sample:first-of-type{border-top:0;padding-top:0;margin-top:0}
+    .label{display:block;color:#777;font:12px/1.3 system-ui,sans-serif;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+    .heading{font-size:32px;line-height:40px;font-weight:500}
+    .body{font-size:24px;line-height:30px}
+    .button{display:inline-flex;min-height:56px;padding:10px 22px;align-items:center;justify-content:center;border-radius:12px;background:#464646;color:#fff;font-size:24px;line-height:30px;font-weight:700;box-shadow:0 4px 0 #2D2D2D}
+    .mixed{font-size:20px;line-height:30px;color:#555}
+    .comparison{margin-top:24px;background:#fff;border-radius:14px;padding:20px;border:1px solid #ddd}
+    .comparison h2{margin:0 0 14px;font-size:20px}
+    .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:0;padding-left:20px;color:#444}
+    code{font-size:12px;background:#eee;padding:2px 5px;border-radius:4px}
+    @media(max-width:700px){body{padding:16px}.grid,.checks{grid-template-columns:1fr}.font-card{padding:16px}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>မြန်မာစာ ဖောင့် နှိုင်းယှဉ်မှု</h1>
+    <p class="intro">Ko Thin Cha typography test — compare the current system fallback with the bundled Pyidaungsu font before changing the production lessons.</p>
+
+    <section class="grid" aria-label="Font comparison">
+      <article class="font-card current">
+        <h2>Current fallback</h2>
+        <div class="sample"><span class="label">Lesson heading</span><div class="heading">သင်ခန်းစာ ပြီးပါပြီ</div></div>
+        <div class="sample"><span class="label">Lesson instruction</span><div class="body">ညီညာသော နှစ်ပိုင်း ပိုင်းပါ။</div></div>
+        <div class="sample"><span class="label">Action</span><span class="button">ဆက်သွားမယ်</span></div>
+        <div class="sample"><span class="label">Mixed Burmese + English</span><div class="mixed">Certificate ယူမယ် · Lesson 1 / 4</div></div>
+      </article>
+
+      <article class="font-card pyidaungsu">
+        <h2>Pyidaungsu Regular / Bold</h2>
+        <div class="sample"><span class="label">Lesson heading</span><div class="heading">သင်ခန်းစာ ပြီးပါပြီ</div></div>
+        <div class="sample"><span class="label">Lesson instruction</span><div class="body">ညီညာသော နှစ်ပိုင်း ပိုင်းပါ။</div></div>
+        <div class="sample"><span class="label">Action</span><span class="button">ဆက်သွားမယ်</span></div>
+        <div class="sample"><span class="label">Mixed Burmese + English</span><div class="mixed">Certificate ယူမယ် · Lesson 1 / 4</div></div>
+      </article>
+    </section>
+
+    <section class="comparison">
+      <h2>Teacher review checklist</h2>
+      <ul class="checks">
+        <li>Are the Burmese characters easier to read?</li>
+        <li>Does the heading feel friendly and clear?</li>
+        <li>Does the button text fit without looking cramped?</li>
+        <li>Does the mixed English/Burmese text feel balanced?</li>
+        <li>Do line breaks feel natural at 24px?</li>
+        <li>Does the font feel appropriate for ages 9–10?</li>
+      </ul>
+      <p class="intro">Font source: <code>fonts/Pyidaungsu-2.5.3_Regular.ttf</code> and <code>fonts/Pyidaungsu-2.5.3_Bold.ttf</code>. Production font has not been changed.</p>
+    </section>
+  </main>
+</body>
+</html>

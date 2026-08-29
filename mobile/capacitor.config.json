@@ -1,0 +1,12 @@
+{
+  "appId": "com.kothincha.lesson",
+  "appName": "Ko Thin Cha",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

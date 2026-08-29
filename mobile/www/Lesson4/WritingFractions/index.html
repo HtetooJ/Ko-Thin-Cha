@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4 - Write Fractions</title>
+<style>
+@font-face{font-family:Pyidaungsu;src:url('../../fonts/Pyidaungsu-2.5.3_Regular.ttf')}
+@font-face{font-family:Pyidaungsu;src:url('../../fonts/Pyidaungsu-2.5.3_Bold.ttf');font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
+.app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
+.top{height:586px;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:61px;flex:none}
+.progress-wrap{align-self:stretch;padding:0 12px;display:flex;justify-content:center}
+.progress{width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd;display:flex;align-items:center}
+.progress i{display:block;width:117px;height:14px;border-radius:4px;background:#e25303}
+.stage{height:511px;align-self:stretch;display:flex;flex-direction:column;align-items:center;padding:21px 12px;gap:72px;position:relative;flex:none;transition:gap .18s ease,padding .18s ease}
+.title{width:254px;height:67px;display:flex;align-items:center;font-size:20px;line-height:180%;color:#000;flex:none}
+.strip-wrap{width:280px;height:40px;flex:none}
+.strip-wrap svg{display:block;width:280px;height:40px;overflow:visible}
+.answer-wrap{width:98px;height:164px;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.fraction-input{width:98px;height:164px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 24px;border:0;border-radius:12px;background:transparent;gap:8px}
+.digit-input{width:62px;height:61px;border:.5px solid #a7a7a7;border-radius:8px;background:#fff;color:#000;text-align:center;font:400 30px/1 Pyidaungsu,system-ui,sans-serif;outline:none}
+.digit-input:focus{border-color:#2d2d2d;box-shadow:0 0 0 2px #00000012}
+.fraction-bar{width:47px;height:4px;background:#2d2d2d;display:block;flex:none}
+.answer-mark{position:absolute;left:50%;top:-34px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);z-index:5}
+.answer-mark.correct{background:#2dcd5b;box-shadow:0 1px #13b542}
+.answer-mark.wrong{background:#e54c50;box-shadow:0 1px #c01f2f}
+.answer-mark svg{width:13px;height:13px;overflow:visible}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.message{width:225px;height:63px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:180%;color:transparent}
+.message.show{color:#111}
+.next{width:225px;height:63px;border:0;border-radius:12px;background:#f3f3f3;color:#b1b1b1;font:400 20px/30px Pyidaungsu,system-ui,sans-serif}
+.next.ready{background:#464646;box-shadow:0 4px #2d2d2d;color:#fff;font-weight:700}
+.next.good{background:#2dcd5b;box-shadow:0 4px #13b542;color:#fff;font-weight:700}
+.next.ready:active,.next.good:active{transform:translateY(2px);box-shadow:0 2px #2d2d2d}
+.complete{height:511px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;font-size:24px;line-height:180%}
+.marks{display:flex;gap:10px}.marks i{width:18px;height:34px;border-radius:4px;background:#e25303;display:block}
+body.keyboard-open .stage{padding-top:21px;gap:56px}
+body.keyboard-open .bottom{visibility:hidden;pointer-events:none}
+body.keyboard-open .answer-wrap{transform:translateY(-18px)}
+@media (max-height:760px){
+  body.keyboard-open .stage{gap:42px}
+  body.keyboard-open .answer-wrap{transform:translateY(-28px)}
+}
+</style>
+<link rel="stylesheet" href="../../lesson-mobile.css">
+</head>
+<body data-mobile-lesson>
+<main class="app mobile-shell">
+  <section class="top">
+    <div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
+    <div id="content"></div>
+  </section>
+  <div class="bottom">
+    <p class="message" id="message">မှန်ကန်ပါတယ်</p>
+    <button class="next" id="action" type="button">စစ်ဆေးမယ်</button>
+  </div>
+</main>
+<script src="../../lesson-mobile.js"></script>
+<script>
+const content=document.querySelector('#content');
+const progressFill=document.querySelector('#progressFill');
+const message=document.querySelector('#message');
+const action=document.querySelector('#action');
+const baseViewportHeight=window.visualViewport?.height||window.innerHeight;
+const myanmarDigits=['၀','၁','၂','၃','၄','၅','၆','၇','၈','၉'];
+const myanmarToAscii={'၀':'0','၁':'1','၂':'2','၃':'3','၄':'4','၅':'5','၆':'6','၇':'7','၈':'8','၉':'9'};
+const tasks=[
+  {progress:117,denom:2,filled:[1],answer:[1,2]},
+  {progress:132,denom:4,filled:[0,1,2],answer:[3,4]},
+  {progress:147,denom:4,filled:[1],answer:[1,4]}
+];
+let taskIndex=0;
+let values={num:'',den:''};
+let checked=false;
+let done=false;
+
+function play(name,volume){window.MobileLesson?.play(name,volume)}
+function completeParent(){
+  if(window.parent&&window.parent!==window&&typeof window.parent.lesson4ModuleComplete==='function'){
+    window.parent.lesson4ModuleComplete();
+    return true;
+  }
+  return false;
+}
+function normalizeDigit(raw){
+  const first=[...raw].find(ch=>/[0-9]/.test(ch)||myanmarToAscii[ch]);
+  if(!first)return '';
+  const ascii=myanmarToAscii[first]||first;
+  return myanmarDigits[Number(ascii)]||'';
+}
+function asciiValue(value){
+  if(!value)return '';
+  return myanmarToAscii[value]||value;
+}
+function canCheck(){return values.num!==''&&values.den!==''}
+function isCorrect(){
+  const task=tasks[taskIndex];
+  return Number(asciiValue(values.num))===task.answer[0]&&Number(asciiValue(values.den))===task.answer[1];
+}
+function stripSvg(task){
+  const w=280,h=40,partW=w/task.denom;
+  const fills=Array.from({length:task.denom},(_,i)=>{
+    const x=(i*partW).toFixed(2);
+    const fill=task.filled.includes(i)?'#c6b2ce':'#fff';
+    return `<rect x="${x}" y="0" width="${partW.toFixed(2)}" height="${h}" fill="${fill}"/>`;
+  }).join('');
+  const guides=Array.from({length:task.denom-1},(_,i)=>{
+    const x=((i+1)*partW).toFixed(2);
+    return `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="#000" stroke-width="1" stroke-dasharray="4 4"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${fills}
+    <rect x=".5" y=".5" width="${w-1}" height="${h-1}" fill="none" stroke="#000" stroke-width="1"/>
+    ${guides}
+  </svg>`;
+}
+function mark(type){
+  const icon=type==='correct'
+    ? '<path d="M1 7l3.2 3L12 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M2 2l9 9M11 2l-9 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<div class="answer-mark ${type}"><svg viewBox="0 0 13 13">${icon}</svg></div>`;
+}
+function renderComplete(){
+  done=true;
+  progressFill.style.width='260px';
+  content.className='complete';
+  content.innerHTML='<div class="marks"><i></i><i></i><i></i></div><div>လေ့ကျင့်ခန်း ပြီးပါပြီ</div>';
+  message.className='message show';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='next good';
+  action.textContent='ပြီးပြီ';
+}
+function render(){
+  if(done){renderComplete();return}
+  const task=tasks[taskIndex];
+  const correct=isCorrect();
+  progressFill.style.width=`${task.progress}px`;
+  content.className='stage mobile-canvas';
+  content.innerHTML=`
+    <div class="title">အရောင်ခြယ်ထားတဲ့ အပိုင်းကို အပိုင်းကိန်းနဲ့ ပြပါ။</div>
+    <div class="strip-wrap">${stripSvg(task)}</div>
+    <div class="answer-wrap">
+      ${checked?mark(correct?'correct':'wrong'):''}
+      <div class="fraction-input">
+        <input class="digit-input" id="numInput" inputmode="numeric" pattern="[0-9၀-၉]*" autocomplete="off" maxlength="1" value="${values.num}" aria-label="numerator">
+        <span class="fraction-bar"></span>
+        <input class="digit-input" id="denInput" inputmode="numeric" pattern="[0-9၀-၉]*" autocomplete="off" maxlength="1" value="${values.den}" aria-label="denominator">
+      </div>
+    </div>`;
+  bindInput('numInput','num');
+  bindInput('denInput','den');
+  message.textContent=correct?'မှန်ကန်ပါတယ်':'မမှန်သေးပါ';
+  message.className=checked?'message show':'message';
+  if(checked&&correct){
+    action.className='next good';
+    action.textContent='ဆက်သွားမယ်';
+  }else if(checked){
+    action.className='next ready';
+    action.textContent='ထပ်ရေးမယ်';
+  }else{
+    action.className=canCheck()?'next ready':'next';
+    action.textContent='စစ်ဆေးမယ်';
+  }
+}
+function bindInput(id,key){
+  const input=document.getElementById(id);
+  input.addEventListener('focus',()=>{
+    document.body.classList.add('keyboard-open');
+    input.select();
+    setTimeout(()=>input.scrollIntoView({block:'center',inline:'nearest'}),60);
+  });
+  input.addEventListener('blur',()=>{
+    setTimeout(()=>{
+      if(!document.activeElement?.classList?.contains('digit-input'))document.body.classList.remove('keyboard-open');
+    },60);
+  });
+  input.addEventListener('input',()=>{
+    checked=false;
+    values[key]=normalizeDigit(input.value);
+    input.value=values[key];
+    play('tap',0.25);
+    render();
+    const nextId=key==='num'?'denInput':null;
+    if(nextId&&values[key]){
+      const next=document.getElementById(nextId);
+      if(next)next.focus();
+    }
+  });
+}
+function syncKeyboardState(){
+  const viewport=window.visualViewport;
+  const current=viewport?.height||window.innerHeight;
+  const keyboardLikelyOpen=current<baseViewportHeight-120&&document.activeElement?.classList?.contains('digit-input');
+  document.body.classList.toggle('keyboard-open',keyboardLikelyOpen||document.activeElement?.classList?.contains('digit-input'));
+}
+window.visualViewport?.addEventListener('resize',syncKeyboardState);
+window.addEventListener('resize',syncKeyboardState);
+function resetTask(){
+  values={num:'',den:''};
+  checked=false;
+}
+action.addEventListener('click',()=>{
+  if(done){play('forward');completeParent();return}
+  if(checked&&isCorrect()){
+    play('forward');
+    if(taskIndex===tasks.length-1){if(!completeParent())renderComplete();return}
+    taskIndex+=1;
+    resetTask();
+    render();
+    return;
+  }
+  if(checked&&!isCorrect()){
+    play('tap');
+    resetTask();
+    render();
+    return;
+  }
+  if(!canCheck())return;
+  checked=true;
+  play(isCorrect()?'correct':'incorrect');
+  render();
+});
+render();
+</script>
+</body>
+</html>

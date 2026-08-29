@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3 - Exercise 2 Coloring</title>
+<style>
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Regular.ttf')}
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Bold.ttf');font-weight:700}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
+.app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
+.head{width:284px;height:118px;position:relative;flex:none}
+.progress{position:absolute;left:12px;top:0;width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd}
+.progress i{display:block;width:117px;height:14px;border-radius:4px;background:#e25303}
+.prompt{position:absolute;left:0;top:62px;width:284px;height:56px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:16px;line-height:180%;color:#000}.prompt .ktc-fraction--prompt{width:60px;height:60px;padding:7px 12px;border-radius:10px;font-size:19px;gap:6px;box-shadow:none}.prompt .ktc-fraction__bar{width:28px;height:2px}
+.stage{width:312px;height:440px;position:relative;flex:none}
+.shape-button{position:absolute;border:0;background:transparent;padding:0;margin:0;appearance:none;touch-action:manipulation}
+.shape-button:focus-visible{outline:none}
+.piece:focus,.piece:focus-visible{outline:none}
+.piece{fill:#fff;stroke:transparent;stroke-width:0;cursor:pointer}
+.piece.selected.yellow{fill:#f9c822}.piece.selected.blue{fill:#abdcec}.piece.selected.green{fill:#cce3c2}
+.outline{fill:none;stroke:#000;stroke-width:1.5;pointer-events:none}
+.guide{stroke:#000;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none}
+.fraction{position:absolute;left:107px;top:306px;width:98px;height:132px;padding:12px 16px;border:1px solid #ddd;border-radius:20px;background:#f3f3f3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.fraction i{width:50px;height:4px;background:#2d2d2d;flex:none}
+.fraction span{width:52px;height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:1;color:#000}
+.fraction .num{border:.5px solid #a7a7a7;border-radius:10px;background:#fff}.fraction .den{height:auto}
+.feedback-mark{position:absolute;left:144px;top:56px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;z-index:5}
+.feedback-mark.correct{background:#2dcd5b;box-shadow:0 1px #13b542}
+.feedback-mark.wrong{background:#e54c50;box-shadow:0 1px #c01f2f}
+.feedback-mark svg{width:13px;height:13px;overflow:visible}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.message{width:225px;height:63px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:180%;color:transparent}
+.message.show{color:#111}
+.next{width:225px;height:63px;border:0;border-radius:12px;background:#f3f3f3;color:#b1b1b1;font:400 20px/30px Pyidaungsu,system-ui,sans-serif}
+.next.ready{background:#464646;box-shadow:0 4px #2d2d2d;color:#fff;font-weight:700}
+.next.good{background:#2dcd5b;box-shadow:0 4px #13b542;color:#fff;font-weight:700}
+.next.ready:active,.next.good:active{transform:translateY(2px);box-shadow:0 2px #2d2d2d}
+.complete{width:312px;height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;font-size:24px;line-height:180%}
+.marks{display:flex;gap:10px}.marks i{width:18px;height:34px;border-radius:4px;background:#e25303;display:block}
+</style>
+<link rel="stylesheet" href="../../../lesson-mobile.css">
+</head>
+<body data-mobile-lesson>
+<main class="app mobile-shell">
+  <section class="head">
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="prompt"><span class="ktc-fraction ktc-fraction--prompt"><span>၁</span><i class="ktc-fraction__bar"></i><span>၄</span></span><span>ဖြစ်အောင် အရောင်ခြယ်ပါ။</span></div>
+  </section>
+  <section class="stage mobile-canvas" id="stage" aria-live="polite"></section>
+  <div class="bottom">
+    <p class="message" id="message">မှန်ကန်ပါတယ်</p>
+    <button class="next" id="action" type="button">စစ်ဆေးမယ်</button>
+  </div>
+</main>
+<script src="../../../lesson-mobile.js"></script>
+<script>
+const stage=document.querySelector('#stage');
+const message=document.querySelector('#message');
+const action=document.querySelector('#action');
+const progressFill=document.querySelector('#progressFill');
+const digits=['၀','၁','၂','၃','၄'];
+const play=(name,volume)=>MobileLesson?.play(name,volume);
+let page=0,selected=new Set(),checked=false,done=false;
+function completeParent(){if(window.parent&&window.parent!==window&&typeof window.parent.lesson3ModuleComplete==='function'){window.parent.lesson3ModuleComplete();return true}return false}
+
+const tasks=[
+  {kind:'diagonal',color:'green',draw:drawDiagonal},
+  {kind:'rect',color:'yellow',draw:drawRect},
+  {kind:'strip',color:'blue',draw:drawStrip},
+  {kind:'circle',color:'green',draw:drawCircle}
+];
+
+function pieceAttrs(id,color){return `class="piece ${selected.has(id)?`selected ${color}`:''}" data-id="${id}"`}
+function mark(type){
+  const icon=type==='correct'
+    ? '<path d="M1 7l3.2 3L12 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M2 2l9 9M11 2l-9 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<div class="feedback-mark ${type}"><svg viewBox="0 0 13 13">${icon}</svg></div>`;
+}
+function fractionCard(){
+  return `<div class="fraction"><span class="num">${digits[selected.size]}</span><i></i><span class="den">၄</span></div>`;
+}
+function drawDiagonal(color){
+  return `<svg class="shape-button" viewBox="0 0 154 156" width="170" height="172" style="left:71px;top:105px">
+    <path ${pieceAttrs('bottom-left',color)} d="M0.8 155.5 L76.4 155.5 L76.4 0.5 Z"/>
+    <path ${pieceAttrs('top-left',color)} d="M0.8 0.5 L76.4 0.5 L0.8 155.5 Z"/>
+    <path ${pieceAttrs('top-right',color)} d="M76.8 0.5 L152.4 0.5 L152.4 155.5 Z"/>
+    <path ${pieceAttrs('bottom-right',color)} d="M76.8 0.5 L76.8 155.5 L152.4 155.5 Z"/>
+    <path class="outline" d="M0.8 .5H152.4V155.5H0.8Z"/>
+    <path class="guide" d="M76.4 0.5V155.5"/>
+    <path class="guide" d="M0.8 155.5L76.4 0.5"/>
+    <path class="guide" d="M76.8 0.5L152.4 155.5"/>
+  </svg>`;
+}
+function drawRect(color){
+  return `<svg class="shape-button" viewBox="0 0 234 145" width="234" height="145" style="left:39px;top:137px">
+    <rect ${pieceAttrs('tl',color)} x="0" y="0" width="117" height="72.5"/>
+    <rect ${pieceAttrs('tr',color)} x="117" y="0" width="117" height="72.5"/>
+    <rect ${pieceAttrs('bl',color)} x="0" y="72.5" width="117" height="72.5"/>
+    <rect ${pieceAttrs('br',color)} x="117" y="72.5" width="117" height="72.5"/>
+    <rect class="outline" x=".75" y=".75" width="232.5" height="143.5"/>
+    <line class="guide" x1="117" y1="0" x2="117" y2="145"/>
+    <line class="guide" x1="0" y1="72.5" x2="234" y2="72.5"/>
+  </svg>`;
+}
+function drawStrip(color){
+  return `<svg class="shape-button" viewBox="0 0 273 55" width="273" height="55" style="left:19px;top:227px">
+    <rect ${pieceAttrs('a',color)} x="0" y="0" width="68.25" height="55"/>
+    <rect ${pieceAttrs('b',color)} x="68.25" y="0" width="68.25" height="55"/>
+    <rect ${pieceAttrs('c',color)} x="136.5" y="0" width="68.25" height="55"/>
+    <rect ${pieceAttrs('d',color)} x="204.75" y="0" width="68.25" height="55"/>
+    <rect class="outline" x=".75" y=".75" width="271.5" height="53.5"/>
+    <line class="guide" x1="68.25" y1="0" x2="68.25" y2="55"/>
+    <line class="guide" x1="136.5" y1="0" x2="136.5" y2="55"/>
+    <line class="guide" x1="204.75" y1="0" x2="204.75" y2="55"/>
+  </svg>`;
+}
+function sectorPath(cx,cy,r,a1,a2){
+  const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)],p2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
+  return `M${cx} ${cy} L${p1[0].toFixed(2)} ${p1[1].toFixed(2)} A${r} ${r} 0 0 1 ${p2[0].toFixed(2)} ${p2[1].toFixed(2)} Z`;
+}
+function drawCircle(color){
+  const cx=81.5,cy=81.5,r=81.5,angles=[-Math.PI/2,0,Math.PI/2,Math.PI,Math.PI*1.5];
+  return `<svg class="shape-button" viewBox="0 0 163 163" width="163" height="163" style="left:75px;top:112px">
+    <path ${pieceAttrs('q1',color)} d="${sectorPath(cx,cy,r,angles[0],angles[1])}"/>
+    <path ${pieceAttrs('q2',color)} d="${sectorPath(cx,cy,r,angles[1],angles[2])}"/>
+    <path ${pieceAttrs('q3',color)} d="${sectorPath(cx,cy,r,angles[2],angles[3])}"/>
+    <path ${pieceAttrs('q4',color)} d="${sectorPath(cx,cy,r,angles[3],angles[4])}"/>
+    <circle class="outline" cx="81.5" cy="81.5" r="80.75"/>
+    <line class="guide" x1="81.5" y1="0" x2="81.5" y2="163"/>
+    <line class="guide" x1="0" y1="81.5" x2="163" y2="81.5"/>
+  </svg>`;
+}
+function renderComplete(){
+  done=true;
+  stage.innerHTML='<div class="complete"><div class="marks"><i></i><i></i><i></i></div><div>လေ့ကျင့်ခန်း ပြီးပါပြီ</div></div>';
+  message.className='message show';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='next good';
+  action.textContent='ပြီးပြီ';
+  progressFill.style.width='221px';
+}
+function render(){
+  if(done)return renderComplete();
+  const task=tasks[page],isCorrect=selected.size===1;
+  progressFill.style.width=`${117+page*26}px`;
+  stage.innerHTML=task.draw(task.color)+fractionCard()+(checked?mark(isCorrect?'correct':'wrong'):'');
+  message.className='message';
+  message.textContent=isCorrect?'မှန်ကန်ပါတယ်':'မမှန်သေးပါ';
+  action.textContent='စစ်ဆေးမယ်';
+  action.className=selected.size?'next ready':'next';
+  if(checked&&isCorrect){
+    message.className='message show';
+    action.textContent='ဆက်သွားမယ်';
+    action.className='next good';
+  }else if(checked){
+    message.className='message show';
+    action.textContent='ထပ်ခြယ်မယ်';
+    action.className='next ready';
+  }
+  stage.querySelectorAll('.piece').forEach(piece=>piece.addEventListener('click',()=>toggle(piece.dataset.id)));
+}
+function toggle(id){
+  play('tap');
+  if(selected.has(id))selected.delete(id);else selected.add(id);
+  checked=false;
+  render();
+}
+action.addEventListener('click',()=>{
+  play('forward');
+  if(done){completeParent();return}
+  if(!selected.size)return;
+  if(checked&&selected.size===1){
+    if(page===tasks.length-1){if(!completeParent())renderComplete();return}
+    page+=1;selected=new Set();checked=false;render();return;
+  }
+  if(checked&&selected.size!==1){selected=new Set();checked=false;render();return}
+  checked=true;play(selected.size===1?'correct':'incorrect');render();
+});
+render();
+</script>
+</body>
+</html>

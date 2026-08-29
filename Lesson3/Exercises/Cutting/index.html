@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3 - Final Cutting Exercise</title>
+<style>
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Regular.ttf')}
+@font-face{font-family:Pyidaungsu;src:url('../../../fonts/Pyidaungsu-2.5.3_Bold.ttf');font-weight:700}
+:root{--orange:#e25303;--blue:#abdcec;--green:#2dcd5b;--red:#e54c50;--dark:#464646;--track:#ddd;--locked:#cbcaca}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
+.app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
+.top{width:284px;height:118px;position:relative;flex:none}
+.progress{position:absolute;left:12px;top:0;width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd}
+.progress i{display:block;width:117px;height:14px;border-radius:4px;background:var(--orange)}
+.prompt{position:absolute;left:0;top:62px;width:284px;height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;line-height:180%;color:#000}
+.work{width:359px;height:395px;--canvas-base-height:395px;margin-top:14px;flex:none;touch-action:none;user-select:none}
+.work svg{display:block;width:100%;height:100%;overflow:visible}
+.bottom{width:225px;height:113px;display:flex;flex-direction:column;align-items:center;gap:20px;flex:none}
+.message{width:225px;height:63px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:180%;color:transparent}
+.message.show{color:#111}
+.action{width:225px;height:63px;border:0;border-radius:12px;background:var(--dark);box-shadow:0 4px #2d2d2d;color:#fff;font:700 20px/30px Pyidaungsu,system-ui,sans-serif}
+.action:disabled{background:#f3f3f3;box-shadow:none;color:#b1b1b1;font-weight:400}
+.action.good{background:var(--green);box-shadow:0 4px #13b542}
+.action.bad{background:#626262;box-shadow:0 4px #464646}
+.piece{stroke:#000;stroke-width:1.5}
+.guide{stroke:#888;stroke-width:1;stroke-dasharray:4 4}
+.live{stroke:#000;stroke-width:1.5;stroke-dasharray:4 4}
+.track{fill:var(--track);filter:drop-shadow(0 1px 1px #0003)}
+.tick{fill:#000}
+.shell{fill:#fff;filter:drop-shadow(0 0 3px #0005)}
+.core{fill:var(--orange)}
+.locked{fill:var(--locked)}
+.hit{cursor:grab}
+.scissor{cursor:pointer}
+.scissor:focus{outline:none}
+.complete{height:395px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;font-size:24px;line-height:180%}
+.marks{display:flex;gap:10px}.marks i{width:18px;height:34px;border-radius:4px;background:var(--orange)}
+</style>
+<link rel="stylesheet" href="../../../lesson-mobile.css">
+</head>
+<body data-mobile-lesson>
+<main class="app mobile-shell">
+  <section class="top">
+    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="prompt">လေးပိုင်း တစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။</div>
+  </section>
+  <section class="work mobile-canvas" id="work"></section>
+  <section class="bottom">
+    <p class="message" id="message">မှန်ကန်ပါတယ်</p>
+    <button class="action" id="action" type="button" disabled>စစ်ဆေးမယ်</button>
+  </section>
+</main>
+<script src="../../../lesson-mobile.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const work=document.querySelector('#work'),message=document.querySelector('#message'),action=document.querySelector('#action'),progressFill=document.querySelector('#progressFill');
+const play=(name,volume)=>MobileLesson?.play(name,volume);
+const STOP=[.25,.5,.75],GAP=7;
+const TASKS=[
+  {shape:'rect',fill:'#abdcec',bounds:{x:75,y:138,w:222,h:123,cx:186,cy:199.5}},
+  {shape:'circle',fill:'#cce3c2',bounds:{x:101,y:118,w:168,h:168,cx:185,cy:202}}
+];
+let state={page:'cut',task:0,cuts:[],phase:'idle',proposal:null,drag:null,result:false};
+const task=()=>TASKS[state.task];
+function completeParent(){if(window.parent&&window.parent!==window&&typeof window.parent.lesson3ModuleComplete==='function'){window.parent.lesson3ModuleComplete();return true}return false}
+function el(name,attrs={}){const node=document.createElementNS(NS,name);Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));return node}
+function bounds(){return task().bounds}
+function outline(){
+  const b=bounds();
+  if(task().shape==='circle'){
+    return Array.from({length:96},(_,index)=>{const angle=index*Math.PI*2/96;return{x:b.cx+b.w/2*Math.cos(angle),y:b.cy+b.h/2*Math.sin(angle)}});
+  }
+  return [{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];
+}
+function clip(poly,axis,value,low){
+  const out=[],measure=p=>axis==='v'?p.x:p.y,inside=p=>low?measure(p)<=value+.0001:measure(p)>=value-.0001;
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],ai=inside(a),bi=inside(b);
+    if(ai)out.push(a);
+    if(ai!==bi){const ratio=(value-measure(a))/(measure(b)-measure(a));out.push({x:a.x+(b.x-a.x)*ratio,y:a.y+(b.y-a.y)*ratio})}
+  }
+  return out;
+}
+function coord(axis,ratio){const b=bounds();return axis==='v'?b.x+b.w*ratio:b.y+b.h*ratio}
+function parts(cuts=state.cuts){
+  let result=[outline()];
+  cuts.forEach(cut=>{
+    const value=coord(cut.axis,cut.ratio);
+    result=result.flatMap(poly=>{
+      const a=clip(poly,cut.axis,value,true),b=clip(poly,cut.axis,value,false);
+      return a.length>2&&b.length>2?[a,b]:[poly];
+    });
+  });
+  return result;
+}
+function centroid(poly){return{x:poly.reduce((sum,p)=>sum+p.x,0)/poly.length,y:poly.reduce((sum,p)=>sum+p.y,0)/poly.length}}
+function area(poly){return Math.abs(poly.reduce((sum,p,index)=>{const next=poly[(index+1)%poly.length];return sum+p.x*next.y-p.y*next.x},0)/2)}
+function path(poly){return 'M'+poly.map(p=>`${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' L')+' Z'}
+function box(poly){const xs=poly.map(p=>p.x),ys=poly.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+function shiftedPolys(polys){
+  const b=bounds();
+  return polys.map(poly=>{
+    const c=centroid(poly);
+    let dx=0,dy=0;
+    state.cuts.filter(cut=>cut.axis==='v').forEach(cut=>dx+=c.x<b.x+b.w*cut.ratio?-GAP/2:GAP/2);
+    state.cuts.filter(cut=>cut.axis==='h').forEach(cut=>dy+=c.y<b.y+b.h*cut.ratio?-GAP/2:GAP/2);
+    return poly.map(p=>({x:p.x+dx,y:p.y+dy}));
+  });
+}
+function ruler(svg,axis,locked){
+  const b=bounds(),top=axis==='v';
+  const track=top?{x:60,y:15,w:252,h:7}:{x:0,y:74,w:7,h:252};
+  const committed=state.cuts.filter(cut=>cut.axis===axis).at(-1);
+  const ratio=state.proposal?.axis===axis?state.proposal.ratio:committed?.ratio??.5;
+  const value=coord(axis,ratio),cx=top?value:3.5,cy=top?18.5:value;
+  const g=el('g');
+  g.append(el('rect',{x:track.x,y:track.y,width:track.w,height:track.h,rx:2,class:'track',opacity:locked?.55:1}));
+  STOP.forEach(stop=>g.append(el('rect',top?{x:coord(axis,stop)-1.5,y:track.y,width:3,height:7,class:'tick'}:{x:track.x,y:coord(axis,stop)-1.5,width:7,height:3,class:'tick'})));
+  g.append(el('circle',{cx,cy,r:18.5,class:'shell'}),el('circle',{cx,cy,r:13.5,class:locked?'core locked':'core'}));
+  if(!locked){
+    const hit=el('rect',top?{x:track.x-22,y:track.y-22,width:track.w+44,height:51,fill:'transparent',class:'hit'}:{x:track.x-22,y:track.y-22,width:51,height:track.h+44,fill:'transparent',class:'hit'});
+    hit.addEventListener('pointerdown',event=>drag(event,axis,svg,hit));
+    g.append(hit);
+  }
+  svg.append(g);
+}
+function cuePosition(axis,ratio){
+  const b=bounds(),value=coord(axis,ratio);
+  return axis==='v'?{x:value,y:b.y-25,rotate:90}:{x:b.x-26,y:value,rotate:0};
+}
+function guide(svg,axis,ratio,live=true){
+  const b=bounds(),value=coord(axis,ratio),cue=cuePosition(axis,ratio);
+  const attrs=axis==='v'
+    ? {x1:value,y1:live?18.5:cue.y+12,x2:value,y2:b.y+b.h+36,class:'live'}
+    : {x1:live?3.5:cue.x+12,y1:value,x2:b.x+b.w+36,y2:value,class:'live'};
+  if(live)attrs['data-live']='1';else attrs['data-proposed']='1';
+  const line=el('line',attrs);
+  svg.insertBefore(line,svg.querySelector('g'));
+}
+function scissorSvg(x,y,rotate=0){
+  return `<g transform="translate(${x-12} ${y-12}) rotate(${rotate} 12 12)"><path transform="matrix(1 0 0 1 1.476 3.75)" d="M3.375 6.750C4.137 6.751 4.877 6.492 5.473 6.016C5.473 6.016 7.418 6.808 7.418 6.808C7.418 6.808 7.738 6.216 7.738 6.216C7.796 6.110 7.863 6.010 7.941 5.917C7.941 5.917 8.607 5.241 8.607 5.241C8.607 5.241 6.677 4.072 6.677 4.072C6.821 3.390 6.750 2.679 6.474 2.039C6.198 1.398 5.730 0.859 5.135 0.495C4.540 0.132 3.847 -0.039 3.151 0.007C2.455 0.054 1.791 0.314 1.249 0.754C0.708 1.193 0.315 1.789 0.126 2.461C-0.063 3.132 -0.039 3.845 0.194 4.503C0.427 5.160 0.858 5.729 1.428 6.131C1.997 6.534 2.677 6.750 3.375 6.750ZM3.375 1.500C3.746 1.500 4.108 1.610 4.417 1.816C4.725 2.022 4.965 2.315 5.107 2.657C5.249 3.000 5.286 3.377 5.214 3.741C5.142 4.105 4.963 4.439 4.701 4.701C4.438 4.963 4.104 5.142 3.741 5.214C3.377 5.286 3.000 5.249 2.657 5.107C2.315 4.965 2.022 4.725 1.816 4.417C1.610 4.108 1.500 3.746 1.500 3.375C1.500 2.878 1.697 2.401 2.049 2.049C2.401 1.698 2.878 1.500 3.375 1.500Z" fill="#000"/><path transform="matrix(1 0 0 1 1.503 6.468)" d="M20.997 1.454C20.997 1.454 20.738 0.864 20.738 0.864C20.528 0.375 20.047 0.114 19.201 0.027C18.727 -0.020 17.938 -0.031 16.872 0.206C15.935 0.414 11.147 1.528 9.140 2.954C8.191 3.628 8.012 4.532 7.872 5.258C7.741 5.921 7.637 6.444 7.028 6.899C6.325 7.421 5.750 7.666 5.454 7.770C4.828 7.274 4.047 7.016 3.249 7.043C2.451 7.070 1.688 7.381 1.098 7.918C0.508 8.456 0.128 9.186 0.027 9.978C-0.074 10.771 0.110 11.573 0.546 12.242C0.983 12.910 1.643 13.402 2.408 13.629C3.174 13.855 3.995 13.802 4.725 13.479C5.455 13.155 6.046 12.582 6.393 11.863C6.739 11.143 6.818 10.324 6.616 9.552C6.616 9.552 20.997 1.454 20.997 1.454ZM10.472 5.532C10.324 5.532 10.179 5.488 10.056 5.405C9.932 5.323 9.836 5.206 9.779 5.069C9.723 4.932 9.708 4.781 9.737 4.635C9.766 4.490 9.837 4.356 9.942 4.251C10.047 4.146 10.180 4.075 10.326 4.046C10.471 4.017 10.622 4.032 10.759 4.089C10.896 4.146 11.013 4.242 11.096 4.365C11.178 4.488 11.222 4.633 11.222 4.782C11.222 4.981 11.143 5.171 11.003 5.312C10.862 5.453 10.671 5.532 10.472 5.532ZM3.347 12.282C2.976 12.282 2.614 12.172 2.305 11.966C1.997 11.760 1.757 11.467 1.615 11.124C1.473 10.782 1.436 10.405 1.508 10.041C1.581 9.677 1.759 9.343 2.021 9.081C2.284 8.819 2.618 8.640 2.981 8.568C3.345 8.495 3.722 8.532 4.065 8.674C4.407 8.816 4.700 9.057 4.906 9.365C5.112 9.673 5.222 10.036 5.222 10.407C5.222 10.904 5.025 11.381 4.673 11.732C4.321 12.084 3.844 12.282 3.347 12.282Z" fill="#000"/><path transform="matrix(1 0 0 1 12.19 12.181)" d="M3.925 0.000C3.925 0.000 0.000 2.258 0.000 2.258C0.000 2.258 1.295 2.872 1.295 2.872C1.295 2.872 1.465 2.953 1.465 2.953C2.341 3.377 4.673 4.506 7.054 4.647C7.236 4.658 7.404 4.663 7.559 4.663C8.529 4.661 9.045 4.412 9.361 4.225C9.361 4.225 10.310 3.569 10.310 3.569C10.310 3.569 3.925 0.000 3.925 0.000Z" fill="#000"/></g>`;
+}
+function scissors(svg,axis,ratio){
+  const cue=cuePosition(axis,ratio),g=el('g',{class:'scissor',role:'button','aria-label':'Cut','data-proposed':'1'});
+  g.append(el('circle',{cx:cue.x,cy:cue.y,r:31,fill:'transparent'}));
+  g.innerHTML+=scissorSvg(cue.x,cue.y,cue.rotate);
+  g.addEventListener('click',commit);
+  svg.append(g);
+}
+function drawCut(){
+  message.className='message';
+  action.className='action';
+  action.textContent='စစ်ဆေးမယ်';
+  const complete=state.cuts.length===2&&parts().length===4;
+  action.disabled=!complete;
+  const svg=el('svg',{viewBox:'0 0 312 343','aria-label':'Final cutting exercise'});
+  shiftedPolys(parts()).forEach(poly=>svg.append(el('path',{d:path(poly),class:'piece',fill:task().fill})));
+  const axis=state.cuts.length===0?'v':state.cuts.length===1?'h':null;
+  if(axis){
+    if(state.phase==='ready'&&state.proposal)guide(svg,state.proposal.axis,state.proposal.ratio,false);
+    [...new Set(state.cuts.map(cut=>cut.axis))].forEach(doneAxis=>ruler(svg,doneAxis,true));
+    ruler(svg,axis,false);
+    if(state.phase==='ready'&&state.proposal)scissors(svg,state.proposal.axis,state.proposal.ratio);
+  }else{
+    ruler(svg,'v',true);
+    ruler(svg,'h',true);
+  }
+  work.replaceChildren(svg);
+  updateProgress();
+}
+function local(event,svg){const rect=svg.getBoundingClientRect();return{x:(event.clientX-rect.left)/rect.width*312,y:(event.clientY-rect.top)/rect.height*343}}
+function drag(event,axis,svg,hit){
+  event.preventDefault();
+  play('pickup');
+  try{hit.setPointerCapture(event.pointerId)}catch{}
+  state.phase='dragging';
+  state.proposal=null;
+  svg.querySelectorAll('[data-proposed]').forEach(node=>node.remove());
+  const move=ev=>{
+    const b=bounds(),point=local(ev,svg);
+    const raw=axis==='v'?(point.x-b.x)/b.w:(point.y-b.y)/b.h;
+    const ratio=Math.max(.04,Math.min(.96,raw)),value=coord(axis,ratio);
+    svg.querySelectorAll('[data-live]').forEach(node=>node.remove());
+    const shell=[...svg.querySelectorAll('.shell')].at(-1),core=[...svg.querySelectorAll('.core')].at(-1);
+    if(axis==='v'){shell.setAttribute('cx',value);core.setAttribute('cx',value)}else{shell.setAttribute('cy',value);core.setAttribute('cy',value)}
+    const b2=bounds();
+    const line=el('line',axis==='v'?{x1:value,y1:18.5,x2:value,y2:b2.y+b2.h+36,class:'live','data-live':'1'}:{x1:3.5,y1:value,x2:b2.x+b2.w+36,y2:value,class:'live','data-live':'1'});
+    svg.insertBefore(line,svg.querySelector('g'));
+    state.drag={axis,ratio};
+  };
+  const end=()=>{
+    if(!state.drag)return;
+    const ratio=STOP.reduce((best,stop)=>Math.abs(stop-state.drag.ratio)<Math.abs(best-state.drag.ratio)?stop:best);
+    state.proposal={axis,ratio};
+    state.drag=null;
+    state.phase='ready';
+    drawCut();
+    window.removeEventListener('pointerup',end);
+    window.removeEventListener('pointercancel',end);
+  };
+  hit.addEventListener('pointermove',move);
+  hit.addEventListener('pointerup',end,{once:true});
+  hit.addEventListener('pointercancel',end,{once:true});
+  window.addEventListener('pointerup',end,{once:true});
+  window.addEventListener('pointercancel',end,{once:true});
+  move(event);
+}
+function commit(){
+  if(!state.proposal)return;
+  play('cut');
+  const p=state.proposal;
+  if(!state.cuts.some(cut=>cut.axis===p.axis&&cut.ratio===p.ratio))state.cuts.push(p);
+  state.proposal=null;
+  state.phase='idle';
+  drawCut();
+}
+function frame(svg,x0,x1,y0,y1,xs=[],ys=[]){
+  [x0,...xs,x1].forEach(x=>svg.append(el('line',{x1:x,y1:y0-12,x2:x,y2:y1+12,class:'guide'})));
+  [y0,...ys,y1].forEach(y=>svg.append(el('line',{x1:x0-12,y1:y,x2:x1+12,y2:y,class:'guide'})));
+}
+function compare(){
+  const all=parts(),areas=all.map(area);
+  state.result=all.length===4&&areas.every(value=>Math.abs(value-areas[0])<1);
+  play(state.result?'correct':'incorrect');
+  message.className='message show';
+  message.textContent=state.result?'မှန်ကန်ပါတယ်':'မမှန်သေးပါ';
+  action.disabled=false;
+  action.className='action '+(state.result?'good':'bad');
+  action.textContent='ဆက်သွားမယ်';
+  const svg=el('svg',{viewBox:'0 0 312 343','aria-label':'Cut comparison'});
+  compareGrid(svg,all);
+  const badge=el('g',{transform:'translate(156 36)'});
+  badge.append(el('rect',{width:23,height:23,rx:4,fill:state.result?'#2dcd5b':'#e54c50'}));
+  badge.innerHTML+=state.result?'<path d="M6 12l4 4 8-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M7 7l9 9M16 7l-9 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+  svg.append(badge);
+  work.replaceChildren(svg);
+  state.page='compare';
+  updateProgress();
+}
+function compareGrid(svg,all){
+  const b=bounds(),byCell={};
+  all.forEach(poly=>{const c=centroid(poly);byCell[(c.y<b.cy?'t':'b')+(c.x<b.cx?'l':'r')]=poly});
+  const order=[byCell.tl,byCell.tr,byCell.bl,byCell.br].filter(Boolean);
+  const boxes=order.map(box),maxW=Math.max(...boxes.map(b=>b.w)),maxH=Math.max(...boxes.map(b=>b.h));
+  const scale=Math.min(task().shape==='circle'?.88:.92,220/(maxW*2+GAP),192/(maxH*2+GAP));
+  const widths=boxes.map(b=>b.w*scale),heights=boxes.map(b=>b.h*scale);
+  const left=Math.max(widths[0]||0,widths[2]||0),right=Math.max(widths[1]||0,widths[3]||0),top=Math.max(heights[0]||0,heights[1]||0),bottom=Math.max(heights[2]||0,heights[3]||0);
+  const x0=(312-left-right-GAP)/2,y0=task().shape==='circle'?114:136;
+  const X=[x0,x0+left+GAP],Y=[y0,y0+top+GAP];
+  order.forEach((poly,index)=>{
+    const sourceBox=boxes[index],col=index%2,row=index>1?1:0;
+    const dx=X[col]+(col?0:left-widths[index]),dy=Y[row]+(row?0:top-heights[index]);
+    svg.append(el('path',{d:path(poly.map(p=>({x:(p.x-sourceBox.x)*scale+dx,y:(p.y-sourceBox.y)*scale+dy}))),class:'piece',fill:task().fill}));
+  });
+  frame(svg,x0,x0+left+right+GAP,y0,y0+top+bottom+GAP,[x0+left,x0+left+GAP],[y0+top,y0+top+GAP]);
+}
+function reset(){
+  state.cuts=[];
+  state.phase='idle';
+  state.proposal=null;
+  state.page='cut';
+  drawCut();
+}
+function complete(){
+  state.page='done';
+  work.innerHTML='<div class="complete"><div class="marks"><i></i><i></i><i></i></div><div>လေ့ကျင့်ခန်း ပြီးပါပြီ</div></div>';
+  message.className='message show';
+  message.textContent='မှန်ကန်ပါတယ်';
+  action.className='action good';
+  action.textContent='ပြီးပြီ';
+  action.disabled=false;
+  progressFill.style.width='221px';
+}
+function updateProgress(){progressFill.style.width=`${117+state.task*39+(state.page==='compare'?28:0)}px`}
+action.addEventListener('click',()=>{
+  play('forward');
+  if(state.page==='done'){completeParent();return}
+  if(state.page==='cut'){if(!action.disabled)compare();return}
+  if(state.page==='compare'){
+    if(!state.result){reset();return}
+    state.task+=1;
+    if(state.task===TASKS.length){complete();return}
+    reset();
+  }
+});
+reset();
+</script>
+</body>
+</html>

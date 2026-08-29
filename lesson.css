@@ -1,0 +1,109 @@
+@font-face {
+  font-family: Pyidaungsu;
+  src: url('./fonts/Pyidaungsu-2.5.3_Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Pyidaungsu;
+  src: url('./fonts/Pyidaungsu-2.5.3_Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --ink: #000000;
+  --muted: #666666;
+  --paper: #FFFFFF;
+  --green: #2DCD5B;
+  --green-soft: #D8F7E1;
+  --blue: #ABDCEC;
+  --yellow: #F9C822;
+  --pink: #ffc2bd;
+  --purple: #c9b5d9;
+  --line: #000000;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f5f4ef;
+  color: var(--ink);
+  font-family: Pyidaungsu, "Noto Sans Myanmar", system-ui, sans-serif;
+  line-height: 1.55;
+}
+.lesson {
+  max-width: 920px;
+  margin: 28px auto;
+  padding: 28px 34px 50px;
+  background: var(--paper);
+  box-shadow: 0 2px 14px rgba(0,0,0,.08);
+}
+.chapter-strip {
+  margin: -28px -34px 25px;
+  padding: 16px 22px;
+  text-align: center;
+  background: #a8d590;
+  font-size: 18px;
+  font-weight: 700;
+}
+h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; font-size: 22px; }
+h3 { margin: 22px 0 8px; font-size: 18px; }
+.meta { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+.lesson-title { display: flex; align-items: center; gap: 14px; margin: 20px 0 20px; }
+.badge { position: relative; display: inline-flex; width: 58px; height: 50px; align-items: center; justify-content: center; color: white; font-size: 22px; font-weight: 700; flex: 0 0 auto; }
+.badge::before { content: ""; position: absolute; inset: 0; background: var(--green); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.badge span { position: relative; z-index: 1; transform: translateY(7px); }
+.subtitle { color: #c9332c; font-weight: 700; font-size: 20px; }
+.callout { padding: 15px 18px; border: 2px dotted #e24c42; background: var(--pink); margin: 18px 0; }
+.instruction { padding: 14px 16px; background: #fff7dc; border-left: 5px solid #f2b900; }
+.teacher-note { padding: 14px 16px; background: #eef7fb; border-left: 5px solid #3294ca; }
+.pedagogy { margin-top: 24px; padding-top: 12px; border-top: 2px solid #e4e0d7; }
+.pedagogy h3 { color: #d83d09; letter-spacing: .04em; font-size: 14px; }
+.pedagogy li { margin: 7px 0; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 18px 0; }
+.arrow { font-size: 31px; font-weight: 700; }
+.shape { width: 92px; height: 68px; border: 2px solid var(--line); background: var(--yellow); }
+.shape.blue { background: var(--blue); }
+.shape.circle { width: 82px; height: 82px; border-radius: 50%; background: var(--green-soft); }
+.shape.triangle { width: 0; height: 0; border: 45px solid transparent; border-bottom: 0; border-top: 68px solid var(--yellow); }
+.half { position: relative; overflow: hidden; }
+.half::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 2px dashed var(--line); }
+.quarter { position: relative; background: conic-gradient(var(--blue) 0 25%, white 25% 100%); }
+.quarter::after { content: ""; position: absolute; inset: 0; border: 2px dashed #444; }
+.grid { display: grid; gap: 0; margin: 12px auto; max-width: 460px; }
+.grid.two { grid-template-columns: repeat(2, 1fr); }
+.grid.four { grid-template-columns: repeat(4, 1fr); }
+.cell { aspect-ratio: 1; border: 1px solid var(--line); background: white; }
+.cell.fill { background: var(--blue); }
+.fraction-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; margin: 16px 0; }
+.fraction { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-size: 24px; min-width: 50px; }
+.fraction .top { border-bottom: 2px solid var(--ink); padding: 0 10px 3px; }
+.fraction .bottom { padding-top: 3px; }
+.bar { display: flex; width: min(100%, 520px); height: 34px; border: 2px solid var(--line); margin: 12px auto; }
+.bar span { flex: 1; border-right: 1px dashed var(--line); }
+.bar span:last-child { border-right: 0; }
+.bar .fill { background: var(--purple); }
+.source { margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; color: var(--muted); font-size: 12px; }
+footer { margin-top: 28px; text-align: center; color: #888; font-size: 12px; }
+@media (max-width: 640px) { .lesson { margin: 0; padding: 22px 18px 40px; } .chapter-strip { margin: -22px -18px 20px; } h1 { font-size: 23px; } }
+
+/* Pixel-faithful PDF lesson mode. */
+.pdf-lesson { max-width: 1100px; padding: 18px; }
+.pdf-lesson .pdf-meta { margin: 0 0 14px; color: #666; font: 13px/1.4 Helvetica, Arial, sans-serif; }
+.pdf-pages { display: flex; flex-direction: column; gap: 0; background: #fff; }
+.pdf-page { display: block; width: 100%; height: auto; margin: 0; }
+.pdf-note { margin: 16px 0 0; color: #777; font: 12px/1.45 Helvetica, Arial, sans-serif; }
+.handover-panel { margin: 16px 0 0; padding: 12px 14px; border-left: 4px solid #4caf50; background: #eef7e9; color: #3d4b3a; font: 13px/1.5 Helvetica, Arial, sans-serif; }
+.handover-panel code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.handover-readable { margin: 20px 0 0; padding: 20px; border: 1px solid #d9e4d3; border-radius: 6px; background: #fbfdf9; color: #242824; font: 14px/1.55 Pyidaungsu, "Noto Sans Myanmar", Helvetica, Arial, sans-serif; }
+.handover-readable h2 { margin: 0 0 12px; font-size: 19px; }
+.handover-readable h3 { margin: 18px 0 6px; font-size: 15px; color: #d83d09; }
+.handover-readable p { margin: 8px 0; }
+.handover-readable ul { margin: 6px 0 0; padding-left: 22px; }
+.handover-readable li { margin: 5px 0; }
+.handover-readable table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.handover-readable th, .handover-readable td { padding: 8px; border: 1px solid #dfe6dc; text-align: left; vertical-align: top; }
+.handover-readable th { background: #eef7e9; }
+.visual-source { margin: 10px 0 0; padding: 10px 12px; background: #f4f1e8; border-left: 3px solid #8d7b4d; font: 13px/1.5 Helvetica, Arial, sans-serif; }
