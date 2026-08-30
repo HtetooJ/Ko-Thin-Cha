@@ -17,7 +17,7 @@
     .state-current{left:17px;width:calc(100% - 21px);height:90px;border:3px solid var(--orange);border-radius:10px;box-shadow:0 0 6px rgba(0,0,0,.25);background:#fff;cursor:pointer}.state-current .marker{left:13px;width:47px;height:47px;background:transparent;border:0;display:block}.state-current .marker svg{width:47px;height:47px}.state-current .lesson-label{left:94px;width:calc(100% - 130px)}.state-current .go{display:block}
     .state-available{cursor:pointer}.state-available .marker{border-color:var(--orange)}
     .state-locked{cursor:default}.state-locked .lesson-label{color:var(--ink)}
-    .go{display:none;position:absolute;right:18px;top:50%;transform:translateY(-50%);width:11px;height:20px}.go svg{width:11px;height:20px}
+    .go{display:none;position:absolute;right:18px;top:50%;transform:translateY(-50%);width:11px;height:20px}.go svg{width:11px;height:20px}.privacy-link{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#737373;font-size:12px;line-height:18px;text-decoration:none}.privacy-link:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
     @media(max-height:720px){.app{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}.course{height:86px}.course p{font-size:16px;line-height:23px}.course h1{font-size:22px;line-height:29px}.path{margin-top:13px;height:calc(100% - 99px);transform-origin:top left;transform:scale(.9);width:111.112%}}
   </style>
 </head>
@@ -27,6 +27,7 @@
     <nav class="path" aria-label="Lesson progression">
       <i class="connector connector-0" aria-hidden="true"></i><i class="connector connector-1" aria-hidden="true"></i><i class="connector connector-2" aria-hidden="true"></i><i class="connector connector-3" aria-hidden="true"></i>
     </nav>
+    <a class="privacy-link" href="privacy.html">Privacy Policy</a>
   </main>
   <script src="./lesson-mobile.js"></script>
   <script>
