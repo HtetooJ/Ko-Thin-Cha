@@ -30,8 +30,8 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 .live{stroke:#000;stroke-width:1.5;stroke-dasharray:4 4}
 .track{fill:var(--track);filter:drop-shadow(0 1px 1px #0003)}
 .tick{fill:#000}
-.handle-shadow{fill:#000;opacity:.24}
-.shell{fill:#fff}
+.handle-shadow{fill:#000;opacity:.1}
+.shell{fill:#fff;stroke:#000;stroke-opacity:.1;stroke-width:.5}
 .core{fill:var(--orange)}
 .locked{fill:var(--locked)}
 .hit{cursor:grab}
@@ -121,7 +121,7 @@ function ruler(svg,axis,locked){
   const g=el('g');
   g.append(el('rect',{x:track.x,y:track.y,width:track.w,height:track.h,rx:2,class:'track',opacity:locked?.55:1}));
   STOP.forEach(stop=>g.append(el('rect',top?{x:coord(axis,stop)-1.5,y:track.y,width:3,height:7,class:'tick'}:{x:track.x,y:coord(axis,stop)-1.5,width:7,height:3,class:'tick'})));
-  g.append(el('circle',{cx:cx+1.5,cy:cy+2,r:20,class:'handle-shadow'}),el('circle',{cx,cy,r:18.5,class:'shell'}),el('circle',{cx,cy,r:13.5,class:locked?'core locked':'core'}));
+  g.append(el('circle',{cx,cy,r:20,class:'handle-shadow'}),el('circle',{cx,cy,r:18.5,class:'shell'}),el('circle',{cx,cy,r:13.5,class:locked?'core locked':'core'}));
   if(!locked){
     const hit=el('rect',top?{x:track.x-22,y:track.y-22,width:track.w+44,height:51,fill:'transparent',class:'hit'}:{x:track.x-22,y:track.y-22,width:51,height:track.h+44,fill:'transparent',class:'hit'});
     hit.addEventListener('pointerdown',event=>drag(event,axis,svg,hit));
@@ -186,8 +186,8 @@ function drag(event,axis,svg,hit){
     const raw=axis==='v'?(point.x-b.x)/b.w:(point.y-b.y)/b.h;
     const ratio=Math.max(.04,Math.min(.96,raw)),value=coord(axis,ratio);
     svg.querySelectorAll('[data-live]').forEach(node=>node.remove());
-    const shell=[...svg.querySelectorAll('.shell')].at(-1),core=[...svg.querySelectorAll('.core')].at(-1);
-    if(axis==='v'){shell.setAttribute('cx',value);core.setAttribute('cx',value)}else{shell.setAttribute('cy',value);core.setAttribute('cy',value)}
+    const shadow=[...svg.querySelectorAll('.handle-shadow')].at(-1),shell=[...svg.querySelectorAll('.shell')].at(-1),core=[...svg.querySelectorAll('.core')].at(-1);
+    if(axis==='v'){shadow.setAttribute('cx',value);shell.setAttribute('cx',value);core.setAttribute('cx',value)}else{shadow.setAttribute('cy',value);shell.setAttribute('cy',value);core.setAttribute('cy',value)}
     const b2=bounds();
     const line=el('line',axis==='v'?{x1:value,y1:18.5,x2:value,y2:b2.y+b2.h+36,class:'live','data-live':'1'}:{x1:3.5,y1:value,x2:b2.x+b2.w+36,y2:value,class:'live','data-live':'1'});
     svg.insertBefore(line,svg.querySelector('g'));

@@ -11,10 +11,10 @@
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 .app{width:min(100%,419px);height:100dvh;margin:auto;padding:40px 24px 32px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:20px;overflow:hidden}
-.head{width:284px;height:118px;position:relative;flex:none}
+.head{width:284px;height:124px;position:relative;flex:none}
 .progress{position:absolute;left:12px;top:0;width:260px;height:14px;border-radius:4px;overflow:hidden;background:#ddd}
 .progress i{display:block;width:117px;height:14px;border-radius:4px;background:#e25303}
-.prompt{position:absolute;left:0;top:62px;width:284px;height:56px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:16px;line-height:180%;color:#000}.prompt .ktc-fraction--prompt{width:60px;height:60px;padding:7px 12px;border-radius:10px;font-size:19px;gap:6px;box-shadow:none}.prompt .ktc-fraction__bar{width:28px;height:2px}
+.prompt{position:absolute;left:0;top:56px;width:284px;height:68px;padding:4px 0;display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;font-size:16px;line-height:180%;color:#000}.prompt .ktc-fraction--prompt{width:60px;height:60px;padding:7px 12px;border-radius:10px;font-size:19px;gap:6px;box-shadow:none}.prompt .ktc-fraction__bar{width:28px;height:2px}
 .stage{width:312px;height:440px;position:relative;flex:none}
 .shape-button{position:absolute;border:0;background:transparent;padding:0;margin:0;appearance:none;touch-action:manipulation}
 .shape-button:focus-visible{outline:none}
@@ -27,7 +27,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 .fraction i{width:50px;height:4px;background:#2d2d2d;flex:none}
 .fraction span{width:52px;height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:1;color:#000}
 .fraction .num{border:.5px solid #a7a7a7;border-radius:10px;background:#fff}.fraction .den{height:auto}
-.feedback-mark{position:absolute;left:144px;top:56px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;z-index:5}
+.feedback-mark{position:absolute;left:156px;top:274px;width:23px;height:23px;border-radius:4px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);z-index:5}
 .feedback-mark.correct{background:#2dcd5b;box-shadow:0 1px #13b542}
 .feedback-mark.wrong{background:#e54c50;box-shadow:0 1px #c01f2f}
 .feedback-mark svg{width:13px;height:13px;overflow:visible}
@@ -85,7 +85,7 @@ function fractionCard(){
   return `<div class="fraction"><span class="num">${digits[selected.size]}</span><i></i><span class="den">၄</span></div>`;
 }
 function drawDiagonal(color){
-  return `<svg class="shape-button" viewBox="0 0 154 156" width="170" height="172" style="left:71px;top:105px">
+  return `<svg class="shape-button" viewBox="0 0 154 156" width="154" height="156" style="left:79px;top:105px">
     <path ${pieceAttrs('bottom-left',color)} d="M0.8 155.5 L76.4 155.5 L76.4 0.5 Z"/>
     <path ${pieceAttrs('top-left',color)} d="M0.8 0.5 L76.4 0.5 L0.8 155.5 Z"/>
     <path ${pieceAttrs('top-right',color)} d="M76.8 0.5 L152.4 0.5 L152.4 155.5 Z"/>
@@ -97,7 +97,7 @@ function drawDiagonal(color){
   </svg>`;
 }
 function drawRect(color){
-  return `<svg class="shape-button" viewBox="0 0 234 145" width="234" height="145" style="left:39px;top:137px">
+  return `<svg class="shape-button" viewBox="0 0 234 145" width="222" height="138" style="left:45px;top:126px">
     <rect ${pieceAttrs('tl',color)} x="0" y="0" width="117" height="72.5"/>
     <rect ${pieceAttrs('tr',color)} x="117" y="0" width="117" height="72.5"/>
     <rect ${pieceAttrs('bl',color)} x="0" y="72.5" width="117" height="72.5"/>
@@ -108,7 +108,7 @@ function drawRect(color){
   </svg>`;
 }
 function drawStrip(color){
-  return `<svg class="shape-button" viewBox="0 0 273 55" width="273" height="55" style="left:19px;top:227px">
+  return `<svg class="shape-button" viewBox="0 0 273 55" width="273" height="55" style="left:19px;top:210px">
     <rect ${pieceAttrs('a',color)} x="0" y="0" width="68.25" height="55"/>
     <rect ${pieceAttrs('b',color)} x="68.25" y="0" width="68.25" height="55"/>
     <rect ${pieceAttrs('c',color)} x="136.5" y="0" width="68.25" height="55"/>
@@ -125,7 +125,7 @@ function sectorPath(cx,cy,r,a1,a2){
 }
 function drawCircle(color){
   const cx=81.5,cy=81.5,r=81.5,angles=[-Math.PI/2,0,Math.PI/2,Math.PI,Math.PI*1.5];
-  return `<svg class="shape-button" viewBox="0 0 163 163" width="163" height="163" style="left:75px;top:112px">
+  return `<svg class="shape-button" viewBox="0 0 163 163" width="150" height="150" style="left:81px;top:110px">
     <path ${pieceAttrs('q1',color)} d="${sectorPath(cx,cy,r,angles[0],angles[1])}"/>
     <path ${pieceAttrs('q2',color)} d="${sectorPath(cx,cy,r,angles[1],angles[2])}"/>
     <path ${pieceAttrs('q3',color)} d="${sectorPath(cx,cy,r,angles[2],angles[3])}"/>
