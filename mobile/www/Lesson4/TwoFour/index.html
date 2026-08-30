@@ -72,7 +72,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 <body data-mobile-lesson>
 <main class="app mobile-shell">
   <section class="top" id="top">
-    <div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
+    <div class="lesson-module-header"><button class="top-back" id="topBack" type="button" aria-label="Back"><svg viewBox="0 0 11 20" fill="none"><path d="M10 1 1 10l9 9" stroke="#E25303" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div></div>
     <div id="content"></div>
   </section>
   <div class="bottom">
@@ -87,6 +87,7 @@ const content=document.querySelector('#content');
 const progressFill=document.querySelector('#progressFill');
 const message=document.querySelector('#message');
 const action=document.querySelector('#action');
+const topBack=document.querySelector('#topBack');
 const digits=['၀','၁','၂','၃','၄'];
 const explanationSteps=3;
 const quizzes=[
@@ -263,6 +264,16 @@ action.addEventListener('click',()=>{
   checked=true;
   play(correct?'correct':'incorrect');
   render();
+});
+topBack.addEventListener('click',()=>{
+  play('back');
+  if(mode==='quiz'){
+    if(checked||selected){checked=false;selected=null;render();return}
+    if(quizIndex>0){quizIndex-=1;checked=false;selected=null;render();return}
+    mode='explain';step=explanationSteps-1;render();return;
+  }
+  if(step>0){step-=1;render();return}
+  MobileLesson?.parentBack('../../index.html');
 });
 render();
 </script>

@@ -21,6 +21,11 @@ const steps=[
 ];
 let index=0;
 const frame=document.querySelector('#lessonFrame');
+window.addEventListener('message',event=>{
+  if(event.source!==frame.contentWindow||event.data?.type!=='ktc-back')return;
+  if(index>0){index-=1;loadStep();return}
+  location.href='../index.html';
+});
 function finishLesson4(){
   window.MobileLesson?.markLessonComplete?.('lesson4');
   location.replace(new URL('../index.html', location.href).href);

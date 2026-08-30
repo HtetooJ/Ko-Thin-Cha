@@ -60,7 +60,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 <body data-mobile-lesson>
 <main class="app mobile-shell">
   <section class="top" id="top">
-    <div class="progress-wrap"><div class="progress" aria-hidden="true"><i></i></div></div>
+    <div class="lesson-module-header"><button class="top-back" id="topBack" type="button" aria-label="Back"><svg viewBox="0 0 11 20" fill="none"><path d="M10 1 1 10l9 9" stroke="#E25303" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="progress-wrap"><div class="progress" aria-hidden="true"><i></i></div></div></div>
     <div id="content"></div>
   </section>
   <div class="bottom">
@@ -73,6 +73,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 const content=document.querySelector('#content');
 const topArea=document.querySelector('#top');
 const next=document.querySelector('#next');
+const topBack=document.querySelector('#topBack');
 let step=0;
 function completeParent(){if(window.parent&&window.parent!==window&&typeof window.parent.lesson3ModuleComplete==='function'){window.parent.lesson3ModuleComplete();return true}return false}
 
@@ -118,6 +119,11 @@ next.addEventListener('click',()=>{
   if(step<4)step+=1;
   else if(completeParent())return;
   render();
+});
+topBack.addEventListener('click',()=>{
+  MobileLesson?.play('back');
+  if(step>0){step-=1;render();return}
+  MobileLesson?.parentBack('../../index.html');
 });
 render();
 </script>

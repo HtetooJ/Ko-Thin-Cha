@@ -46,7 +46,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 <body data-mobile-lesson>
 <main class="app mobile-shell">
   <section class="head">
-    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="lesson-module-header"><button class="top-back" id="topBack" type="button" aria-label="Back"><svg viewBox="0 0 11 20" fill="none"><path d="M10 1 1 10l9 9" stroke="#E25303" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
   </section>
   <section class="lesson4-stage mobile-canvas" id="stage" aria-live="polite"></section>
   <div class="bottom">
@@ -60,6 +60,7 @@ const stage=document.querySelector('#stage');
 const message=document.querySelector('#message');
 const action=document.querySelector('#action');
 const progressFill=document.querySelector('#progressFill');
+const topBack=document.querySelector('#topBack');
 const digits=['၀','၁','၂','၃','၄'];
 const tasks=[
   {n:1,d:2},
@@ -190,6 +191,13 @@ action.addEventListener('click',()=>{
   checked=true;
   play(correct?'correct':'incorrect');
   render();
+});
+topBack.addEventListener('click',()=>{
+  play('back');
+  if(checked){checked=false;selected=new Set();render();return}
+  if(selected.size){selected=new Set();render();return}
+  if(page>0){page-=1;selected=new Set();checked=false;render();return}
+  MobileLesson?.parentBack('../../../index.html');
 });
 render();
 </script>

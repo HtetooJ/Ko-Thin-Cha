@@ -37,6 +37,15 @@
     markLessonComplete(lessonId);
     location.href=hubHref;
   }
+  function parentBack(hubHref='index.html'){
+    try{
+      if(window.parent&&window.parent!==window){
+        window.parent.postMessage({type:'ktc-back'},'*');
+        return;
+      }
+    }catch(_){/* Parent navigation is optional. */}
+    location.href=hubHref;
+  }
   function syncViewportInsets(){
     const viewport=window.visualViewport;
     const bottom=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;
@@ -77,5 +86,5 @@
     const observe=(panel,ok)=>new MutationObserver(()=>{if(!panel.hidden){panel.hidden=true;show(ok);}}).observe(panel,{attributes:true,attributeFilter:['hidden']});
     if(successPanel)observe(successPanel,true);if(failurePanel)observe(failurePanel,false);
   }
-  window.MobileLesson={play,haptic,inlineFeedback,readCourseProgress,writeCourseProgress,markLessonComplete,completeLesson,progressKey};
+  window.MobileLesson={play,haptic,inlineFeedback,readCourseProgress,writeCourseProgress,markLessonComplete,completeLesson,parentBack,progressKey};
 })();

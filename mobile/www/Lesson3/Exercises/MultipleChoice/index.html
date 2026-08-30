@@ -40,7 +40,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 <body data-mobile-lesson>
 <main class="app mobile-shell">
   <section class="head">
-    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="lesson-module-header"><button class="top-back" id="topBack" type="button" aria-label="Back"><svg viewBox="0 0 11 20" fill="none"><path d="M10 1 1 10l9 9" stroke="#E25303" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
     <div class="prompt"><span class="ktc-fraction ktc-fraction--prompt"><span>၁</span><i class="ktc-fraction__bar"></i><span>၄</span></span><span>ကို ရွေးပါ။</span></div>
   </section>
   <section class="stage mobile-canvas" id="stage" aria-live="polite"></section>
@@ -55,6 +55,7 @@ const stage=document.querySelector('#stage');
 const message=document.querySelector('#message');
 const action=document.querySelector('#action');
 const progressFill=document.querySelector('#progressFill');
+const topBack=document.querySelector('#topBack');
 const play=(name,volume)=>MobileLesson?.play(name,volume);
 let page=0,selected=null,checked=false,done=false;
 function completeParent(){if(window.parent&&window.parent!==window&&typeof window.parent.lesson3ModuleComplete==='function'){window.parent.lesson3ModuleComplete();return true}return false}
@@ -179,13 +180,20 @@ function render(){
 action.addEventListener('click',()=>{
   if(done){completeParent();return}
   if(!selected)return;
-  play('forward');
   if(checked&&selected===questions[page].correct){
+    play('forward');
     if(page===questions.length-1){if(!completeParent())renderComplete();return}
     page+=1;selected=null;checked=false;render();return;
   }
-  if(checked&&selected!==questions[page].correct){checked=false;selected=null;render();return}
+  if(checked&&selected!==questions[page].correct){play('tap');checked=false;selected=null;render();return}
   checked=true;play(selected===questions[page].correct?'correct':'incorrect');render();
+});
+topBack.addEventListener('click',()=>{
+  play('back');
+  if(checked){checked=false;selected=null;render();return}
+  if(selected){selected=null;render();return}
+  if(page>0){page-=1;selected=null;checked=false;render();return}
+  MobileLesson?.parentBack('../../../index.html');
 });
 render();
 </script>

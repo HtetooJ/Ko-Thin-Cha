@@ -50,7 +50,7 @@ body.keyboard-open .answer-wrap{transform:translateY(-18px)}
 <body data-mobile-lesson>
 <main class="app mobile-shell">
   <section class="top">
-    <div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
+    <div class="lesson-module-header"><button class="top-back" id="topBack" type="button" aria-label="Back"><svg viewBox="0 0 11 20" fill="none"><path d="M10 1 1 10l9 9" stroke="#E25303" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="progress-wrap"><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div></div>
     <div id="content"></div>
   </section>
   <div class="bottom">
@@ -64,6 +64,7 @@ const content=document.querySelector('#content');
 const progressFill=document.querySelector('#progressFill');
 const message=document.querySelector('#message');
 const action=document.querySelector('#action');
+const topBack=document.querySelector('#topBack');
 const baseViewportHeight=window.visualViewport?.height||window.innerHeight;
 const myanmarDigits=['၀','၁','၂','၃','၄','၅','၆','၇','၈','၉'];
 const myanmarToAscii={'၀':'0','၁':'1','၂':'2','၃':'3','၄':'4','၅':'5','၆':'6','၇':'7','၈':'8','၉':'9'};
@@ -222,6 +223,12 @@ action.addEventListener('click',()=>{
   checked=true;
   play(isCorrect()?'correct':'incorrect');
   render();
+});
+topBack.addEventListener('click',()=>{
+  play('back');
+  if(checked||values.num||values.den){resetTask();render();return}
+  if(taskIndex>0){taskIndex-=1;resetTask();render();return}
+  MobileLesson?.parentBack('../../index.html');
 });
 render();
 </script>

@@ -30,7 +30,8 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 .live{stroke:#000;stroke-width:1.5;stroke-dasharray:4 4}
 .track{fill:var(--track);filter:drop-shadow(0 1px 1px #0003)}
 .tick{fill:#000}
-.shell{fill:#fff;filter:drop-shadow(0 0 3px #0005)}
+.handle-shadow{fill:#000;opacity:.24}
+.shell{fill:#fff}
 .core{fill:var(--orange)}
 .locked{fill:var(--locked)}
 .hit{cursor:grab}
@@ -45,7 +46,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 <body data-mobile-lesson>
 <main class="app mobile-shell">
   <section class="top">
-    <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+    <div class="lesson-module-header"><button class="top-back" id="topBack" type="button" aria-label="Back"><svg viewBox="0 0 11 20" fill="none"><path d="M10 1 1 10l9 9" stroke="#E25303" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="progress" aria-hidden="true"><i id="progressFill"></i></div></div>
     <div class="prompt">လေးပိုင်း တစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။</div>
   </section>
   <section class="work mobile-canvas" id="work"></section>
@@ -57,7 +58,7 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 <script src="../../../lesson-mobile.js"></script>
 <script>
 const NS='http://www.w3.org/2000/svg';
-const work=document.querySelector('#work'),message=document.querySelector('#message'),action=document.querySelector('#action'),progressFill=document.querySelector('#progressFill');
+const work=document.querySelector('#work'),message=document.querySelector('#message'),action=document.querySelector('#action'),progressFill=document.querySelector('#progressFill'),topBack=document.querySelector('#topBack');
 const play=(name,volume)=>MobileLesson?.play(name,volume);
 const STOP=[.25,.5,.75],GAP=7;
 const TASKS=[
@@ -120,7 +121,7 @@ function ruler(svg,axis,locked){
   const g=el('g');
   g.append(el('rect',{x:track.x,y:track.y,width:track.w,height:track.h,rx:2,class:'track',opacity:locked?.55:1}));
   STOP.forEach(stop=>g.append(el('rect',top?{x:coord(axis,stop)-1.5,y:track.y,width:3,height:7,class:'tick'}:{x:track.x,y:coord(axis,stop)-1.5,width:7,height:3,class:'tick'})));
-  g.append(el('circle',{cx,cy,r:18.5,class:'shell'}),el('circle',{cx,cy,r:13.5,class:locked?'core locked':'core'}));
+  g.append(el('circle',{cx:cx+1.5,cy:cy+2,r:20,class:'handle-shadow'}),el('circle',{cx,cy,r:18.5,class:'shell'}),el('circle',{cx,cy,r:13.5,class:locked?'core locked':'core'}));
   if(!locked){
     const hit=el('rect',top?{x:track.x-22,y:track.y-22,width:track.w+44,height:51,fill:'transparent',class:'hit'}:{x:track.x-22,y:track.y-22,width:51,height:track.h+44,fill:'transparent',class:'hit'});
     hit.addEventListener('pointerdown',event=>drag(event,axis,svg,hit));
@@ -277,18 +278,26 @@ function complete(){
 }
 function updateProgress(){progressFill.style.width=`${117+state.task*39+(state.page==='compare'?28:0)}px`}
 action.addEventListener('click',()=>{
-  play('forward');
   if(state.page==='done'){
+    play('forward');
     if(!completeParent())location.href='../../../index.html';
     return;
   }
   if(state.page==='cut'){if(!action.disabled)compare();return}
   if(state.page==='compare'){
-    if(!state.result){reset();return}
+    if(!state.result){play('tap');reset();return}
+    play('forward');
     state.task+=1;
     if(state.task===TASKS.length){if(!completeParent())complete();return}
     reset();
   }
+});
+topBack.addEventListener('click',()=>{
+  MobileLesson?.play('back');
+  if(state.page==='compare'){reset();return}
+  if(state.cuts.length){state.cuts.pop();state.phase='idle';state.proposal=null;drawCut();return}
+  if(state.task>0){state.task-=1;reset();return}
+  MobileLesson?.parentBack('../../../index.html');
 });
 reset();
 </script>

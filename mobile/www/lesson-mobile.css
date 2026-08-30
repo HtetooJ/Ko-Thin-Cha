@@ -21,6 +21,47 @@ body[data-mobile-lesson] .mobile-shell{
   overflow:hidden;
   position:relative;
 }
+body[data-mobile-lesson] .top-back{
+  width:30px;
+  height:30px;
+  padding:0;
+  border:0;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  color:#e25303;
+  cursor:pointer;
+  flex:none;
+}
+body[data-mobile-lesson] .top-back svg{
+  width:9px;
+  height:17px;
+}
+body[data-mobile-lesson] .top-back:disabled{
+  opacity:.3;
+  cursor:default;
+}
+body[data-mobile-lesson] .lesson-module-header{
+  width:300px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  flex:none;
+}
+body[data-mobile-lesson] .lesson-module-header .progress,
+body[data-mobile-lesson] .lesson-module-header .progress-wrap{
+  flex:1;
+}
+body[data-mobile-lesson] .lesson-module-header .progress-wrap{
+  padding:0;
+}
+body[data-mobile-lesson] .lesson-module-header .progress{
+  position:static !important;
+  left:auto !important;
+  top:auto !important;
+  width:260px;
+}
 body[data-mobile-lesson] .mobile-feedback-slot{
   width:100%;
   height:var(--mobile-feedback-height);
