@@ -54,6 +54,23 @@ body{background:#f2f2f2;font-family:Pyidaungsu,system-ui,sans-serif}
 .drop{animation:drop-in .42s cubic-bezier(.2,.8,.2,1) both}
 .drop.delay-1{animation-delay:.05s}.drop.delay-2{animation-delay:.1s}
 @keyframes drop-in{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px) and (max-height:760px){
+body[data-mobile-lesson] .mobile-shell{--mobile-bottom:12px;gap:12px!important}
+body[data-mobile-lesson] .mobile-shell #top{height:auto!important;flex:1 1 auto!important;gap:22px!important;justify-content:flex-start;overflow:visible}
+body[data-mobile-lesson] .mobile-shell #top.compact{gap:46px!important}
+body[data-mobile-lesson] .mobile-shell #top.dense{gap:18px!important}
+body[data-mobile-lesson] .mobile-shell .bottom{gap:0}
+body[data-mobile-lesson] .mobile-shell .bottom .blank{display:none!important}
+.top.dense .stack{gap:8px}.top.dense .row{gap:24px}.top.dense .row.narrow{gap:24px}.top.dense .row.symbol{gap:24px}
+.top.compact .title-screen{gap:18px}
+}
+@media(max-width:480px) and (max-height:700px){
+body[data-mobile-lesson] .mobile-shell #top{gap:14px!important}
+body[data-mobile-lesson] .mobile-shell #top.compact{gap:28px!important}
+body[data-mobile-lesson] .mobile-shell #top.dense{gap:12px!important}
+.top.dense .stack{gap:6px;transform:scale(.94);transform-origin:top center}
+.top.compact .title-screen{transform:translateY(-18px);transform-origin:top center}
+}
 </style>
 <link rel="stylesheet" href="../../lesson-mobile.css">
 </head>
