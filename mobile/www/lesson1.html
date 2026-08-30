@@ -146,7 +146,8 @@
     const scale=Math.min(1,maxPieceW/Math.max(...pieceBounds.map(b=>b.x2-b.x1)),maxPieceH/Math.max(...pieceBounds.map(b=>b.y2-b.y1)));
     const scaled=pieces.map((piece,index)=>scalePiece(piece,pieceBounds[index],scale)),scaledBounds=scaled.map(bounds),top=206;
     const place=(piece,b,targetX)=>piece.map(p=>({x:p.x+(targetX-b.x1),y:p.y+(top-b.y1)}));
-    const placed=[place(scaled[0],scaledBounds[0],20),place(scaled[1],scaledBounds[1],359-20-(scaledBounds[1].x2-scaledBounds[1].x1))],placedBounds=placed.map(bounds);
+    const widths=scaledBounds.map(b=>b.x2-b.x1),totalWidth=widths[0]+gap+widths[1],startX=(359-totalWidth)/2;
+    const placed=[place(scaled[0],scaledBounds[0],startX),place(scaled[1],scaledBounds[1],startX+widths[0]+gap)],placedBounds=placed.map(bounds);
     placed.forEach(piece=>el('path',{d:path(piece),fill:task().fill,stroke:COLORS.ink,'stroke-width':2},comparisonLayer));
     const x0=Math.min(...placedBounds.map(b=>b.x1)),x1=Math.max(...placedBounds.map(b=>b.x2)),y0=Math.min(...placedBounds.map(b=>b.y1)),y1=Math.max(...placedBounds.map(b=>b.y2));
     [x0,...placedBounds.flatMap(b=>[b.x1,b.x2]),x1].filter((v,i,a)=>a.indexOf(v)===i).forEach(xx=>el('line',{x1:xx,y1:y0-12,x2:xx,y2:y1+12,class:'ktc-comparison-guide'},comparisonLayer));
