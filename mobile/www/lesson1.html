@@ -36,8 +36,7 @@
   <section class="stage" aria-label="Cutting activity">
     <svg id="scene" viewBox="0 0 359 510" role="img" aria-labelledby="sceneTitle sceneDescription">
       <title id="sceneTitle">Fixed ruler cutting activity</title><desc id="sceneDescription">Move the visible ruler handle and tap the scissors to cut.</desc>
-      <defs><pattern id="paperDots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#171716" opacity=".25"/></pattern></defs>
-      <g id="fieldLayer"><rect x="0" y="100" width="359" height="410" fill="#FFFFFF"/><rect x="0" y="100" width="359" height="410" fill="url(#paperDots)" opacity=".34"/></g>
+      <g id="fieldLayer"><rect x="0" y="100" width="359" height="410" fill="#FFFFFF"/></g>
       <g id="objectLayer"></g><g id="guideLayer"></g><g id="controlLayer"></g><g id="comparisonLayer"></g>
     </svg>
     <div class="shape-switch" id="shapeSwitch" hidden></div>
@@ -86,8 +85,6 @@
   const COLORS={orange:'#E25303',yellow:'#F9C822',ink:'#000',track:'#DDDDDD',disabled:'#CBCACA',green:'#2DCD5B',red:'#E54C50'};
   const RECTANGLE_DIAGONAL_ANGLE=52.7;
   const TASKS=[
-    {id:'circle-guided',label:'စက်ဝိုင်း',shape:'circle',fill:'#F9C822',allowOrientation:false,prompt:'စက်ဝိုင်းကို ညီညာသော နှစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။'},
-    {id:'rectangle-guided',label:'စတုဂံ',shape:'rectangle',fill:'#F9C822',allowOrientation:false,prompt:'စတုဂံကို ညီညာသော နှစ်ပိုင်းဖြစ်အောင် ပိုင်းပါ။'},
     {id:'square-orientations',label:'စတုရန်း',shape:'square',fill:'#F9C822',orientationSequence:true,orientationSteps:[{angle:90,label:'ဒေါင်လိုက်',ruler:'top'},{angle:45,label:'ထောင့်ဖြတ်',ruler:'top'},{angle:0,label:'အလျားလိုက်',ruler:'left'}],prompt:'စတုရန်းကို ဒေါင်လိုက်၊ ထောင့်ဖြတ်၊ အလျားလိုက် အစီအစဉ်အတိုင်း ဖြတ်ပါ။'},
     {id:'rectangle-orientations',label:'စတုဂံ',shape:'rectangle',fill:'#F9C822',orientationSequence:true,orientationSteps:[{angle:90,label:'ဒေါင်လိုက်',ruler:'top'},{angle:RECTANGLE_DIAGONAL_ANGLE,label:'ထောင့်ဖြတ်',ruler:'top'},{angle:0,label:'အလျားလိုက်',ruler:'left'}],prompt:'စတုဂံကို ဒေါင်လိုက်၊ ထောင့်ဖြတ်၊ အလျားလိုက် အစီအစဉ်အတိုင်း ဖြတ်ပါ။'}
   ];
@@ -142,17 +139,23 @@
   function drawComparison(){
     if(state.phase!=='compare')return;
     objectLayer.replaceChildren();guideLayer.replaceChildren();controlLayer.replaceChildren();comparisonLayer.replaceChildren();
-    const all=shapePoints(),cut=CONFIG.ruler[state.rulerSide].stops[state.cutStop],pieces=[clip(all,cut,true),clip(all,cut,false)],pieceBounds=pieces.map(bounds),gap=7,maxPieceW=(359-40-gap)/2,maxPieceH=178;
-    const scale=Math.min(1,maxPieceW/Math.max(...pieceBounds.map(b=>b.x2-b.x1)),maxPieceH/Math.max(...pieceBounds.map(b=>b.y2-b.y1)));
-    const scaled=pieces.map((piece,index)=>scalePiece(piece,pieceBounds[index],scale)),scaledBounds=scaled.map(bounds),top=206;
-    const place=(piece,b,targetX)=>piece.map(p=>({x:p.x+(targetX-b.x1),y:p.y+(top-b.y1)}));
-    const widths=scaledBounds.map(b=>b.x2-b.x1),totalWidth=widths[0]+gap+widths[1],startX=(359-totalWidth)/2;
-    const placed=[place(scaled[0],scaledBounds[0],startX),place(scaled[1],scaledBounds[1],startX+widths[0]+gap)],placedBounds=placed.map(bounds);
+    const all=shapePoints(),cut=CONFIG.ruler[state.rulerSide].stops[state.cutStop],pieces=[clip(all,cut,true),clip(all,cut,false)],pieceBounds=pieces.map(bounds),gap=7;
+    const place=(piece,b,targetX,targetY)=>piece.map(p=>({x:p.x+(targetX-b.x1),y:p.y+(targetY-b.y1)}));
+    const widths=pieceBounds.map(b=>b.x2-b.x1),heights=pieceBounds.map(b=>b.y2-b.y1),centerX=179.5,workTop=158,workBottom=424;
+    let placed;
+    if(state.rulerSide==='left'){
+      const totalHeight=heights[0]+gap+heights[1],startY=Math.max(120,(510-totalHeight)/2);
+      placed=[place(pieces[0],pieceBounds[0],centerX-widths[0]/2,startY),place(pieces[1],pieceBounds[1],centerX-widths[1]/2,startY+heights[0]+gap)];
+    }else{
+      const totalWidth=widths[0]+gap+widths[1],startX=(359-totalWidth)/2,centerY=(workTop+workBottom)/2;
+      placed=[place(pieces[0],pieceBounds[0],startX,centerY-heights[0]/2),place(pieces[1],pieceBounds[1],startX+widths[0]+gap,centerY-heights[1]/2)];
+    }
+    const placedBounds=placed.map(bounds);
     placed.forEach(piece=>el('path',{d:path(piece),fill:task().fill,stroke:COLORS.ink,'stroke-width':2},comparisonLayer));
     const x0=Math.min(...placedBounds.map(b=>b.x1)),x1=Math.max(...placedBounds.map(b=>b.x2)),y0=Math.min(...placedBounds.map(b=>b.y1)),y1=Math.max(...placedBounds.map(b=>b.y2));
     [x0,...placedBounds.flatMap(b=>[b.x1,b.x2]),x1].filter((v,i,a)=>a.indexOf(v)===i).forEach(xx=>el('line',{x1:xx,y1:y0-12,x2:xx,y2:y1+12,class:'ktc-comparison-guide'},comparisonLayer));
     [y0,y1].forEach(yy=>el('line',{x1:x0-12,y1:yy,x2:x1+12,y2:yy,class:'ktc-comparison-guide'},comparisonLayer));
-    const ok=correct(),mark=el('g',{transform:'translate(168 142)'},comparisonLayer);el('rect',{x:-12,y:-12,width:23,height:23,rx:4,fill:ok?'#2dcd5b':'#e54c50'},mark);el('path',{d:ok?'M-6 0l4 4 8-9':'M-6-6L5 5M5-6L-6 5',fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},mark);
+    const ok=correct(),mark=el('g',{transform:`translate(${(x0+x1)/2} ${y0-12})`},comparisonLayer);el('rect',{x:-11.5,y:-11.5,width:23,height:23,rx:4,fill:ok?'#2dcd5b':'#e54c50'},mark);el('path',{d:ok?'M-6 0l4 4 8-9':'M-6-6L5 5M5-6L-6 5',fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},mark);
   }
   function draw(){guideLayer.replaceChildren();objectLayer.replaceChildren();controlLayer.replaceChildren();comparisonLayer.replaceChildren();if(state.phase==='compare'){drawComparison();}else{const pts=drawObject();drawRuler();drawGuide(pts);syncScissorIcon();}if(task().orientationSequence){title.textContent='ညီညာသော နှစ်ပိုင်း ပိုင်းပါ။';taskNote.hidden=false;taskNote.innerHTML=`<strong>${task().label}</strong> — <strong>${orientationName()}</strong> အနေအထားဖြင့် ညီညာအောင် ပိုင်းပါ။`;}else{title.textContent=task().prompt;taskNote.hidden=true;taskNote.textContent='';}check.hidden=state.phase!=='cut';const isSuccess=state.phase==='compare'&&correct();successPanel.hidden=!isSuccess;failurePanel.hidden=!(state.phase==='compare'&&!correct());progressFill.style.width=`${((state.task+(state.completed.has(task().id)?1:0))/TASKS.length)*100}%`;shapeSwitch.hidden=true;}
   function resetTask(){state.orientation=0;state.angle=requiredOrientation()?.angle||0;state.stop=1;state.rulerStops={top:1,left:1};state.rulerSide=requiredRulerSide();state.rulerUsed=null;state.phase='idle';state.cutStop=null;state.lastCorrect=false;state.resultOrientation='';state.drag=null;state.dragX=null;state.dragY=null;state.readyScissorY=null;state.readyScissorX=null;draw();}
